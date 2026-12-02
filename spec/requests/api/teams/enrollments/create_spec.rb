@@ -51,7 +51,7 @@ RSpec.describe 'Join a team' do
 
           post team_enrollments_path(team), headers: authentication_headers
 
-          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response).to have_http_status(:unprocessable_content)
         end
 
         it 'returns the error message' do

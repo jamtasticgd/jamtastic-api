@@ -55,7 +55,7 @@ RSpec.describe 'Remove a member from the team' do
       end
 
       it 'returns a unprocessable entity status' do
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       it 'returns the error message' do
@@ -79,7 +79,7 @@ RSpec.describe 'Remove a member from the team' do
       end
 
       it 'returns a unprocessable entity status' do
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       it 'returns the error message' do
