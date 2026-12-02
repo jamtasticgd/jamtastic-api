@@ -1,7 +1,7 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.4.5'
+ruby '4.0.10'
 
 gem 'blueprinter', '~> 1.1'
 gem 'bootsnap', '~> 1.16', require: false
