@@ -51,10 +51,10 @@ RSpec.describe 'Companies' do
 
         it 'returns the error message' do
           expect(response.parsed_body).to include(
-            'errors' => [{
+            'errors' => [
               'detail' => 'não foi informado(a)',
               'field' => 'name'
-            }]
+            ]
           )
         end
       end
@@ -79,10 +79,10 @@ RSpec.describe 'Companies' do
 
     it 'returns the error message' do
       expect(response.parsed_body).to include(
-        'errors' => [{
+        'errors' => [
           'detail' => 'já está em uso',
           'field' => 'name'
-        }]
+        ]
       )
     end
   end

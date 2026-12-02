@@ -34,10 +34,10 @@ RSpec.describe 'Groups' do
 
           expect(response.parsed_body).to match(
             {
-              'errors' => [{
+              'errors' => [
                 'detail' => 'não foi informado(a)',
                 'field' => 'member_count'
-              }]
+              ]
             }
           )
         end

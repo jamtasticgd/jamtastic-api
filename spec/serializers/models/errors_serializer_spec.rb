@@ -20,10 +20,10 @@ RSpec.describe Models::ErrorsSerializer do
 
         expect(result_json).to eq(
           {
-            errors: [{
+            errors: [
               field: 'name',
               detail: 'não pode ficar em branco'
-            }]
+            ]
           }
         )
       end
