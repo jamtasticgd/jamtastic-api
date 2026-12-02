@@ -5,14 +5,14 @@ ruby '4.0.10'
 
 gem 'blueprinter', '~> 1.1'
 gem 'bootsnap', '~> 1.16', require: false
-gem 'devise', '~> 4.9'
-gem 'devise_token_auth', '~> 1.2'
+gem 'devise', '~> 5.0'
+gem 'devise_token_auth', '~> 1.3'
 gem 'dry-validation', '~> 1.10'
 gem 'newrelic_rpm', '~> 9.2'
 gem 'pg', '~> 1.5'
 gem 'puma', '~> 6.3'
 gem 'rack-cors'
-gem 'rails', '~> 7.2'
+gem 'rails', '~> 8.1'
 gem 'sentry-rails', '~> 5.9'
 gem 'tzinfo-data', platforms: %i[mingw mswin x64_mingw jruby]
 
