@@ -9,7 +9,7 @@ The complete endpoint documentation can be found [here](https://documenter.getpo
 
 ## Setup
 This project is currently using
-- Ruby 3.4
+- Ruby 4.0
 - Rails 7.2
 - Postgres 17
 
