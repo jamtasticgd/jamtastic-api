@@ -46,15 +46,15 @@ RSpec.describe 'Companies' do
         end
 
         it 'returns an unprocessable entity error' do
-          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response).to have_http_status(:unprocessable_content)
         end
 
         it 'returns the error message' do
           expect(response.parsed_body).to include(
-            'errors' => [{
+            'errors' => [
               'detail' => 'não foi informado(a)',
               'field' => 'name'
-            }]
+            ]
           )
         end
       end
@@ -74,15 +74,15 @@ RSpec.describe 'Companies' do
     end
 
     it 'returns an unprocessable entity error' do
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it 'returns the error message' do
       expect(response.parsed_body).to include(
-        'errors' => [{
+        'errors' => [
           'detail' => 'já está em uso',
           'field' => 'name'
-        }]
+        ]
       )
     end
   end

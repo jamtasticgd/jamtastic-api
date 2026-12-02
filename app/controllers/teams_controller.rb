@@ -11,7 +11,7 @@ class TeamsController < ApplicationController
   end
 
   def show
-    team = Team.find(params[:id])
+    team = Team.find(params.expect(:id))
     team_member = team.team_members.find_by(user: current_user)
 
     options = {}
@@ -27,7 +27,7 @@ class TeamsController < ApplicationController
     if team.persisted?
       render(json: TeamsSerializer.render(team), status: :created)
     else
-      render(json: Models::ErrorsSerializer.render(team), status: :unprocessable_entity)
+      render(json: Models::ErrorsSerializer.render(team), status: :unprocessable_content)
     end
   end
 
@@ -37,12 +37,12 @@ class TeamsController < ApplicationController
     if team.valid?
       render(json: TeamsSerializer.render(team), status: :ok)
     else
-      render(json: Models::ErrorsSerializer.render(team), status: :unprocessable_entity)
+      render(json: Models::ErrorsSerializer.render(team), status: :unprocessable_content)
     end
   end
 
   def destroy
-    team = Team.owned(current_user).find(params[:id])
+    team = Team.owned(current_user).find(params.expect(:id))
     team.destroy!
 
     head :no_content

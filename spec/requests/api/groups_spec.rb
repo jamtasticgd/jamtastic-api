@@ -34,10 +34,10 @@ RSpec.describe 'Groups' do
 
           expect(response.parsed_body).to match(
             {
-              'errors' => [{
+              'errors' => [
                 'detail' => 'não foi informado(a)',
                 'field' => 'member_count'
-              }]
+              ]
             }
           )
         end
@@ -47,7 +47,7 @@ RSpec.describe 'Groups' do
 
           put(group_path('telegram'), params:)
 
-          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response).to have_http_status(:unprocessable_content)
         end
       end
     end

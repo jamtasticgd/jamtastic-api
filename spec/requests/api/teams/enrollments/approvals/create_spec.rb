@@ -54,7 +54,7 @@ RSpec.describe 'Approve a team' do
 
             post team_enrollment_approvals_path(team, team_member), headers: authentication_headers
 
-            expect(response).to have_http_status(:unprocessable_entity)
+            expect(response).to have_http_status(:unprocessable_content)
           end
 
           it 'returns the error message' do

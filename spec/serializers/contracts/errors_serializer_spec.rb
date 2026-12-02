@@ -22,10 +22,10 @@ RSpec.describe Contracts::ErrorsSerializer do
 
         expect(result_json).to eq(
           {
-            errors: [{
+            errors: [
               field: 'name',
               detail: 'não foi informado(a)'
-            }]
+            ]
           }
         )
       end
