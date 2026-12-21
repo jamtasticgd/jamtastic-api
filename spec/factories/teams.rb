@@ -14,6 +14,10 @@ FactoryBot.define do
       approve_new_members { true }
     end
 
+    trait :closed do
+      closed { true }
+    end
+
     trait :with_owner do
       after(:create) do |team, evaluator|
         create(:team_member, :admin, team:, account: evaluator.owner || create(:account))

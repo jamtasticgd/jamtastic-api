@@ -31,6 +31,8 @@ bin/rails server
 
 Emails sent in development open at http://localhost:3000/letter_opener.
 
+In development, `bin/rails db:seed` (also run when `bin/setup` creates the database) adds sample accounts and teams. Log in as `ana@jamtastic.test`, `bia@`, `caio@`, `davi@`, `eva@`, `fabio@` or `gabi@jamtastic.test`, all with the password `password`. Ana owns a team with pending requests, has joined another and is waiting to join a third. "Café com Bugs" is closed. Running the seeds again creates nothing new, but puts the sample teams back as they were seeded (name, description, approval and closed).
+
 ## Checks
 
 ```zsh

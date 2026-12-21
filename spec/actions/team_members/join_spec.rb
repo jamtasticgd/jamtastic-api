@@ -30,5 +30,14 @@ RSpec.describe TeamMembers::Join do
         expect(described_class.call(team:, account:).error).to eq("Você já faz parte deste time.")
       end
     end
+
+    context "when the team is closed" do
+      it "fails without creating a membership" do
+        team = create(:team, :closed)
+
+        expect(described_class.call(team:, account:).error)
+          .to eq("Este time está fechado e não aceita novos membros.")
+      end
+    end
   end
 end

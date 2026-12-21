@@ -7,9 +7,10 @@ class Team < ApplicationRecord
   has_one :owner_membership, -> { admin }, class_name: "TeamMember", inverse_of: :team, dependent: nil
 
   validates :name, :description, presence: true
-  validates :approve_new_members, inclusion: { in: [true, false] }
+  validates :approve_new_members, :closed, inclusion: { in: [true, false] }
 
   scope :by_owner, ->(account) { where(id: TeamMember.admin.by_account(account).select(:team_id)) }
+  scope :by_member, ->(account) { where(id: TeamMember.by_account(account).select(:team_id)) }
 
   def owner
     owner_membership&.account

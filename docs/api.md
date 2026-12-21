@@ -47,6 +47,10 @@ Passwords need at least 8 characters.
 
 Body: `{ "account": { "name": "...", "telegram": "...", "skills": ["code"] } }`. Every key is optional. `skills` replaces the whole list. Returns the account like `GET /me`.
 
+### `GET /me/teams` (authenticated)
+
+The teams the account owns, has joined or is waiting to join, newest first: `{ "teams": [TeamSummary + "membership"] }`, where `membership` is the account's `{ "id", "kind", "approved" }` in that team, as in `GET /teams/:id`. `kind: "admin"` marks the teams it owns; `approved: false` marks a request still waiting for the owner.
+
 ## Skills
 
 ### `GET /skills`
@@ -67,6 +71,7 @@ A team has one owner (the account that created it, `kind: "admin"`) and members 
   "name": "Pixel Pirates",
   "description": "...",
   "approve_new_members": true,
+  "closed": false,
   "skills": ["code", "audio"],
   "members_count": 3,
   "owner": { "id": "uuid", "name": "Ana" },
@@ -74,11 +79,11 @@ A team has one owner (the account that created it, `kind: "admin"`) and members 
 }
 ```
 
-`skills` are the skills the team is looking for. `members_count` counts approved members, the owner included.
+`skills` are the skills the team is looking for. A `closed` team takes no new members: its owner closed it, usually because it's full. `members_count` counts approved members, the owner included.
 
 ### `GET /teams`
 
-`{ "teams": [TeamSummary] }`, newest first.
+`{ "teams": [TeamSummary] }`: open teams first, then closed ones, each newest first.
 
 ### `GET /teams/:id`
 
@@ -101,7 +106,7 @@ Authentication is optional.
 
 ### `POST /teams` (authenticated)
 
-Body: `{ "team": { "name": "...", "description": "...", "approve_new_members": true, "skills": ["code"] } }`. Returns `201 { "team": TeamDetail }`; the creator is the owner.
+Body: `{ "team": { "name": "...", "description": "...", "approve_new_members": true, "closed": false, "skills": ["code"] } }`. `closed` is optional and defaults to `false`. Returns `201 { "team": TeamDetail }`; the creator is the owner.
 
 ### `PATCH /teams/:id` (owner)
 
@@ -115,7 +120,7 @@ Same body as create, every key optional. `skills` replaces the whole list. Retur
 
 ### `POST /teams/:team_id/memberships` (authenticated)
 
-Joins the team. Returns `201 { "membership": { "id", "kind", "approved" } }`; `approved` is `false` when the team approves new members. Returns `422` when the account is already in the team (approved or pending).
+Joins the team. Returns `201 { "membership": { "id", "kind", "approved" } }`; `approved` is `false` when the team approves new members. Returns `422` when the account is already in the team (approved or pending), or when the team is closed. Closing a team keeps its pending requests: the owner can still approve or reject them.
 
 ### `DELETE /teams/:team_id/memberships/:id` (authenticated)
 

@@ -5,10 +5,10 @@
 # @!attribute [r] team
 #   @return [Team] the team to change
 # @!attribute [r] params
-#   @return [Hash] any of `name`, `description`, `approve_new_members` and `skills`
+#   @return [Hash] any of `name`, `description`, `approve_new_members`, `closed` and `skills`
 #
 # @example
-#   result = Teams::Update.call(team:, params: { name: "Pixel Pirates", skills: ["audio"] })
+#   result = Teams::Update.call(team:, params: { name: "Pixel Pirates", closed: true, skills: ["audio"] })
 #   result.success? #=> true
 #   result.team.skills #=> ["audio"]
 module Teams

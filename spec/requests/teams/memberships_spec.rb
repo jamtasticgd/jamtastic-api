@@ -29,6 +29,19 @@ RSpec.describe "Team memberships" do
       end
     end
 
+    context "when the team is closed" do
+      before { team.update!(closed: true) }
+
+      it "returns the error" do
+        headers = login_as(create(:account))
+
+        post "/teams/#{team.id}/memberships", headers: headers
+
+        expect(response.parsed_body["errors"])
+          .to eq([{ "field" => nil, "message" => "Este time está fechado e não aceita novos membros." }])
+      end
+    end
+
     context "when the account is already in the team" do
       it "returns the error" do
         headers = login_as(owner)

@@ -5,3 +5,4 @@ pt-BR:
         already_approved: Este membro já foi aprovado.
       join:
         already_a_member: Você já faz parte deste time.
+        team_closed: Este time está fechado e não aceita novos membros.

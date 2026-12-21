@@ -16,6 +16,23 @@ RSpec.describe Team do
     end
   end
 
+  describe ".by_member" do
+    context "when the account owns a team, joined another and waits on a third" do
+      let_it_be(:joined) { create(:team, :with_owner) }
+      let_it_be(:pending) { create(:team, :with_owner) }
+
+      before do
+        create(:team_member, team: joined, account: owner)
+        create(:team_member, :pending, team: pending, account: owner)
+        create(:team, :with_owner)
+      end
+
+      it "returns the three teams" do
+        expect(described_class.by_member(owner)).to contain_exactly(team, joined, pending)
+      end
+    end
+  end
+
   describe "#members_count" do
     context "when there are approved and pending members" do
       before do
