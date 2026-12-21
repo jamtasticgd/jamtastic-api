@@ -5,7 +5,7 @@ default: &default
   password: <%= ENV["POSTGRES_PASSWORD"] %>
   host: <%= ENV["POSTGRES_HOST"] %>
   port: <%= ENV["POSTGRES_PORT"] %>
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 3).to_i + 6 %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 3).to_i + 8 %>
 
 development:
   <<: *default
