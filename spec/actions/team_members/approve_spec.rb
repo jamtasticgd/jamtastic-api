@@ -3,7 +3,7 @@
 require "rails_helper"
 
 RSpec.describe TeamMembers::Approve do
-  let_it_be(:team) { create(:team) }
+  let_it_be(:team) { create(:team, :with_event) }
 
   describe ".call" do
     context "when the membership is pending" do

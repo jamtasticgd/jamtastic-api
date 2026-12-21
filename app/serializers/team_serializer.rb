@@ -5,6 +5,7 @@ class TeamSerializer < Blueprinter::Base
 
   fields :name, :description, :approve_new_members, :closed, :skills, :members_count, :created_at
 
+  association :event, blueprint: EventSerializer, view: :reference
   association :owner, blueprint: AccountSerializer
 
   view :with_membership do

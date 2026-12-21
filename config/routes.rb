@@ -12,6 +12,9 @@ Rails.application.routes.draw do
       resource :approval, only: [:create], module: :memberships
     end
   end
+  resources :events, only: [:index, :show, :create, :update, :destroy] do
+    resources :teams, only: [:index, :create], module: :events
+  end
   resources :groups, only: [:update], param: :name
   resources :companies, only: [:create]
 

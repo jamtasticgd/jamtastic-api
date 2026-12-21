@@ -7,6 +7,9 @@ pt-BR:
       company:
         one: Empresa
         other: Empresas
+      event:
+        one: Evento
+        other: Eventos
       group:
         one: Grupo
         other: Grupos
@@ -16,6 +19,12 @@ pt-BR:
       team_member:
         one: Membro
         other: Membros
+    errors:
+      models:
+        event:
+          attributes:
+            ends_at:
+              after_starts_at: deve ser depois do início
     attributes:
       account:
         email: E-mail
@@ -28,6 +37,12 @@ pt-BR:
         name: Nome
         twitter: Twitter
         url: Site
+      event:
+        description: Descrição
+        ends_at: Fim
+        name: Nome
+        starts_at: Início
+        theme: Tema
       group:
         member_count: Número de membros
         name: Nome
@@ -39,6 +54,7 @@ pt-BR:
         approve_new_members: Aprovar novos membros
         closed: Fechado
         description: Descrição
+        event: Evento
         name: Nome
       team_member:
         approved: Aprovado

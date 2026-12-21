@@ -3,7 +3,11 @@
 require "rails_helper"
 
 RSpec.describe Teams::Update do
-  let_it_be(:team, refind: true) { create(:team).tap { |team| create(:needed_skill, team:, skill: "code") } }
+  let_it_be(:team, refind: true) do
+    create(:team, :with_event).tap do |team|
+      create(:needed_skill, team:, skill: "code")
+    end
+  end
 
   describe ".call" do
     context "when skills are given" do

@@ -6,14 +6,14 @@ class TeamsController < ApplicationController
   def index
     authorize Team
 
-    teams = policy_scope(Team).includes(:needed_skills, :team_members,
+    teams = policy_scope(Team).includes(:event, :needed_skills, :team_members,
                                         owner_membership: :account).order(closed: :asc, created_at: :desc)
 
     render json: { teams: TeamSerializer.render_as_hash(teams) }
   end
 
   def show
-    team = policy_scope(Team).includes(:needed_skills, team_members: :account, owner_membership: :account)
+    team = policy_scope(Team).includes(:event, :needed_skills, team_members: :account, owner_membership: :account)
       .find(params.expect(:id))
     authorize team
 
@@ -23,7 +23,8 @@ class TeamsController < ApplicationController
   def create
     authorize Team
 
-    result = Teams::Create.call(account: current_account, params: team_params)
+    event = policy_scope(Event).find_by(id: team_params[:event_id])
+    result = Teams::Create.call(account: current_account, event:, params: team_params)
 
     if result.success?
       render_team(result.team, status: :created)
@@ -36,7 +37,7 @@ class TeamsController < ApplicationController
     team = policy_scope(Team).find(params.expect(:id))
     authorize team
 
-    result = Teams::Update.call(team:, params: team_params)
+    result = Teams::Update.call(team:, params: team_params.except(:event_id))
 
     if result.success?
       render_team(result.team)
@@ -57,7 +58,7 @@ class TeamsController < ApplicationController
   private
 
   def team_params
-    params.expect(team: [:name, :description, :approve_new_members, :closed, { skills: [] }])
+    params.expect(team: [:event_id, :name, :description, :approve_new_members, :closed, { skills: [] }])
   end
 
   def render_team(team, status: :ok)

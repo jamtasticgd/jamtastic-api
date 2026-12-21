@@ -49,7 +49,7 @@ Body: `{ "account": { "name": "...", "telegram": "...", "skills": ["code"] } }`.
 
 ### `GET /me/teams` (authenticated)
 
-The teams the account owns, has joined or is waiting to join, newest first: `{ "teams": [TeamSummary + "membership"] }`, where `membership` is the account's `{ "id", "kind", "approved" }` in that team, as in `GET /teams/:id`. `kind: "admin"` marks the teams it owns; `approved: false` marks a request still waiting for the owner.
+The teams the account owns, has joined or is waiting to join, newest first: `{ "teams": [TeamSummary + "membership"] }`, where each team also has its `event`, and `membership` is the account's `{ "id", "kind", "approved" }` in that team, as in `GET /teams/:id`. `kind: "admin"` marks the teams it owns; `approved: false` marks a request still waiting for the owner.
 
 ## Skills
 
@@ -58,6 +58,44 @@ The teams the account owns, has joined or is waiting to join, newest first: `{ "
 ```json
 { "skills": [{ "code": "art", "name": "Arte" }, { "code": "audio", "name": "Áudio" }, { "code": "code", "name": "Programação" }, { "code": "game_design", "name": "Game design" }, { "code": "writing", "name": "Escrita" }] }
 ```
+
+## Events
+
+An event is a game jam. Teams are made per event: every team belongs to exactly one.
+
+### Event
+
+```json
+{
+  "id": "uuid",
+  "name": "Jam de Verão",
+  "description": "...",
+  "theme": "Maré alta",
+  "starts_at": "2026-12-20T00:00:00Z",
+  "ends_at": "2026-12-23T23:59:59Z",
+  "teams_count": 4
+}
+```
+
+`description` and `theme` can be `null` (the theme is usually revealed when the jam starts). A team's `event` is the short form `{ "id", "name" }`.
+
+### `GET /events`
+
+`{ "events": [Event] }`: running events first (latest start first), then upcoming ones (soonest first), then past ones (latest start first). Public.
+
+### `GET /events/:id`
+
+`{ "event": Event }`. Public.
+
+### `GET /events/:event_id/teams`
+
+`{ "teams": [TeamSummary] }` for that event: open teams first, then closed ones, each newest first. Public.
+
+### `POST /events/:event_id/teams` (authenticated)
+
+Same body and response as `POST /teams`, without `event_id`. Returns `404` when the event doesn't exist, and `422 { "errors": [{ "field": null, "message": "Esta jam já terminou e não aceita novos times." }] }` when the event has ended.
+
+Admins manage events, see [Admin only](#admin-only).
 
 ## Teams
 
@@ -74,6 +112,7 @@ A team has one owner (the account that created it, `kind: "admin"`) and members 
   "closed": false,
   "skills": ["code", "audio"],
   "members_count": 3,
+  "event": { "id": "uuid", "name": "Jam de Verão" },
   "owner": { "id": "uuid", "name": "Ana" },
   "created_at": "2026-12-21T12:00:00Z"
 }
@@ -83,7 +122,7 @@ A team has one owner (the account that created it, `kind: "admin"`) and members 
 
 ### `GET /teams`
 
-`{ "teams": [TeamSummary] }`: open teams first, then closed ones, each newest first.
+`{ "teams": [TeamSummary] }`: the teams of every event (each has its `event`), open ones first, then closed ones, each newest first. To list one jam's teams use `GET /events/:event_id/teams`.
 
 ### `GET /teams/:id`
 
@@ -106,11 +145,11 @@ Authentication is optional.
 
 ### `POST /teams` (authenticated)
 
-Body: `{ "team": { "name": "...", "description": "...", "approve_new_members": true, "closed": false, "skills": ["code"] } }`. `closed` is optional and defaults to `false`. Returns `201 { "team": TeamDetail }`; the creator is the owner.
+Kept for clients that don't use `/events/:event_id/teams` yet; prefer that one. Body: `{ "team": { "event_id": "uuid", "name": "...", "description": "...", "approve_new_members": true, "closed": false, "skills": ["code"] } }`. `event_id` is required: without it, or with an unknown one, the answer is `422` with an error on `event`; an event that has ended also answers `422`. `closed` is optional and defaults to `false`. Returns `201 { "team": TeamDetail }`; the creator is the owner.
 
 ### `PATCH /teams/:id` (owner)
 
-Same body as create, every key optional. `skills` replaces the whole list. Returns `200 { "team": TeamDetail }`.
+Same body as create, every key optional. `event_id` is ignored: a team never changes event. `skills` replaces the whole list. Returns `200 { "team": TeamDetail }`.
 
 ### `DELETE /teams/:id` (owner)
 
@@ -136,3 +175,6 @@ Accounts with `admin: true` can call these. Make an account admin with `bin/rail
 
 - `PATCH /groups/:name`, body `{ "group": { "member_count": 330 } }`: updates a community group's member count (`telegram`). Returns `{ "group": { "name", "member_count", "updated_at" } }`.
 - `POST /companies`, body `{ "company": { "name", "email", "facebook", "twitter", "url", "logo" } }`: only `name` is required. Returns `201 { "company": {...} }`.
+- `POST /events`, body `{ "event": { "name", "description", "theme", "starts_at", "ends_at" } }`: `name`, `starts_at` and `ends_at` are required and `ends_at` must be after `starts_at`. Returns `201 { "event": Event }`.
+- `PATCH /events/:id`, same body, every key optional. Returns `200 { "event": Event }`.
+- `DELETE /events/:id`: `204`. Returns `422` while the event has teams (they aren't deleted along with it).
