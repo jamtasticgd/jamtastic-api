@@ -16,6 +16,7 @@ module Jamtastic
   class Application < Rails::Application
     config.load_defaults 8.1
 
+    # lib/jamtastic holds code that runs at boot; require it explicitly.
     config.autoload_lib(ignore: ["assets", "jamtastic", "rubocop", "tasks"])
 
     config.i18n.available_locales = [:"pt-BR"]
