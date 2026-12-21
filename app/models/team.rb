@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Team < ApplicationRecord
+  belongs_to :event, counter_cache: true
   has_many :needed_skills, dependent: :destroy, autosave: true
   has_many :team_members, dependent: :destroy
   has_many :accounts, through: :team_members
@@ -9,6 +10,7 @@ class Team < ApplicationRecord
   validates :name, :description, presence: true
   validates :approve_new_members, :closed, inclusion: { in: [true, false] }
 
+  scope :by_event, ->(event) { where(event:) }
   scope :by_owner, ->(account) { where(id: TeamMember.admin.by_account(account).select(:team_id)) }
   scope :by_member, ->(account) { where(id: TeamMember.by_account(account).select(:team_id)) }
 

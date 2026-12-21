@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe "Membership approvals" do
   let_it_be(:owner) { create(:account) }
-  let_it_be(:team) { create(:team, :approving_members, :with_owner, owner:) }
+  let_it_be(:team) { create(:team, :with_event, :approving_members, :with_owner, owner:) }
   let_it_be(:membership, refind: true) { create(:team_member, :pending, team:, account: create(:account)) }
 
   describe "POST /teams/:team_id/memberships/:membership_id/approval" do

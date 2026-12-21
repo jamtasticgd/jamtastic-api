@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe TeamMemberPolicy do
   let_it_be(:owner) { create(:account) }
-  let_it_be(:team) { create(:team, :with_owner, owner:) }
+  let_it_be(:team) { create(:team, :with_event, :with_owner, owner:) }
   let_it_be(:member) { create(:account) }
   let_it_be(:membership) { create(:team_member, team:, account: member) }
 

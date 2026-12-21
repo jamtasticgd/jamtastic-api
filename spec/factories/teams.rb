@@ -18,6 +18,10 @@ FactoryBot.define do
       closed { true }
     end
 
+    trait :with_event do
+      event { association :event }
+    end
+
     trait :with_owner do
       after(:create) do |team, evaluator|
         create(:team_member, :admin, team:, account: evaluator.owner || create(:account))

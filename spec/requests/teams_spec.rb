@@ -4,27 +4,34 @@ require "rails_helper"
 
 RSpec.describe "Teams" do
   let_it_be(:owner) { create(:account, name: "Ana") }
+  let_it_be(:event) { create(:event, name: "Jam de Verão") }
   let_it_be(:team, refind: true) do
-    create(:team, :approving_members, :with_owner, owner:, created_at: 1.day.ago).tap do |team|
+    create(:team, :approving_members, :with_owner, owner:, event:, created_at: 1.day.ago).tap do |team|
       create(:needed_skill, team:, skill: "art")
     end
   end
 
   describe "GET /teams" do
     context "when there are teams" do
-      before { create(:team, :with_owner, name: "Newest") }
+      before { create(:team, :with_owner, event: create(:event, :past, name: "Jam antiga"), name: "Newest") }
 
-      it "lists them newest first with their owner and wanted skills" do
+      it "lists them from every event, newest first, with their wanted skills" do
         get "/teams", headers: json_headers
 
         expect(response.parsed_body["teams"].map { |team| team.slice("name", "skills", "members_count") })
           .to eq([{ "name" => "Newest", "skills" => [], "members_count" => 1 },
                   { "name" => team.name, "skills" => ["art"], "members_count" => 1 }])
       end
+
+      it "includes each team's event" do
+        get "/teams", headers: json_headers
+
+        expect(response.parsed_body["teams"].pluck("event").pluck("name")).to eq(["Jam antiga", "Jam de Verão"])
+      end
     end
 
     context "when the newest team is closed" do
-      before { create(:team, :closed, :with_owner, name: "Closed") }
+      before { create(:team, :closed, :with_owner, event:, name: "Closed") }
 
       it "lists it after the open ones" do
         get "/teams", headers: json_headers
@@ -39,6 +46,14 @@ RSpec.describe "Teams" do
     let_it_be(:pending_account) { create(:account) }
 
     before_all { create(:team_member, :pending, team:, account: pending_account) }
+
+    context "when asked" do
+      it "includes the event" do
+        get "/teams/#{team.id}", headers: json_headers
+
+        expect(response.parsed_body.dig("team", "event")).to eq("id" => event.id, "name" => "Jam de Verão")
+      end
+    end
 
     context "when not logged in" do
       it "hides pending members and has no membership" do
@@ -80,15 +95,40 @@ RSpec.describe "Teams" do
 
   describe "POST /teams" do
     context "when logged in" do
-      it "creates the team owned by the account" do
+      it "creates the team in the event, owned by the account" do
         account = create(:account)
         headers = login_as(account)
 
-        post "/teams", params: { team: { name: "Pixel", description: "Jam", approve_new_members: false,
-                                         skills: ["code"] } }.to_json, headers: headers
+        post "/teams", params: { team: { event_id: event.id, name: "Pixel", description: "Jam",
+                                         approve_new_members: false, skills: ["code"] } }.to_json, headers: headers
 
-        expect(response.parsed_body["team"]).to include("name" => "Pixel", "skills" => ["code"],
-                                                        "owner" => { "id" => account.id, "name" => account.name })
+        expect(response.parsed_body["team"])
+          .to include("name" => "Pixel", "skills" => ["code"],
+                      "event" => { "id" => event.id, "name" => "Jam de Verão" },
+                      "owner" => { "id" => account.id, "name" => account.name })
+      end
+    end
+
+    context "when there is no event_id" do
+      it "returns the error on event" do
+        headers = login_as(create(:account))
+
+        post "/teams", params: { team: { name: "Pixel", description: "Jam", approve_new_members: false } }.to_json,
+                       headers: headers
+
+        expect(response.parsed_body["errors"].pluck("field")).to eq(["event"])
+      end
+    end
+
+    context "when the event has ended" do
+      it "returns the error" do
+        headers = login_as(create(:account))
+
+        post "/teams", params: { team: { event_id: create(:event, :past).id, name: "Pixel", description: "Jam",
+                                         approve_new_members: false } }.to_json, headers: headers
+
+        expect(response.parsed_body["errors"].first)
+          .to eq("field" => nil, "message" => "Esta jam já terminou e não aceita novos times.")
       end
     end
 
@@ -96,7 +136,7 @@ RSpec.describe "Teams" do
       it "returns the errors by field" do
         headers = login_as(create(:account))
 
-        post "/teams", params: { team: { name: "", description: "Jam", approve_new_members: false,
+        post "/teams", params: { team: { event_id: event.id, name: "", description: "Jam", approve_new_members: false,
                                          skills: ["nope"] } }.to_json, headers: headers
 
         expect(response.parsed_body["errors"].pluck("field")).to contain_exactly("name", "skills")
@@ -120,6 +160,16 @@ RSpec.describe "Teams" do
         patch "/teams/#{team.id}", params: { team: { name: "Renamed", skills: ["audio"] } }.to_json, headers: headers
 
         expect(response.parsed_body["team"]).to include("name" => "Renamed", "skills" => ["audio"])
+      end
+    end
+
+    context "when the owner sends another event" do
+      it "keeps the team in its event" do
+        headers = login_as(owner)
+
+        patch "/teams/#{team.id}", params: { team: { event_id: create(:event).id } }.to_json, headers: headers
+
+        expect(response.parsed_body.dig("team", "event", "id")).to eq(event.id)
       end
     end
 
