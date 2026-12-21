@@ -17,7 +17,7 @@ What the Jamtastic API protects, what it trusts, and what is out of scope. Read 
 - Those emails go through the job queue (`MailDeliveryJob`), so the link and its key sit in the job's arguments in `solid_queue_jobs` until the row is cleared. The job doesn't log its arguments, so keys stay out of the logs.
 - A password reset request answers the same whether the email has an account or not, so the endpoint doesn't reveal who has one.
 - Rack::Attack throttles the login, signup, reset and resend endpoints per IP and per email (`config/initializers/rack_attack.rb`). In production its counters live in `Rails.cache` (Solid Cache, in the database), so they survive restarts.
-- CORS only allows the origins in `CORS_ORIGINS`.
+- CORS only allows the origins in `CORS_ORIGINS`. A `*` in an origin matches one segment of a host name (`lib/jamtastic/cors_origins.rb`); production allows `https://jamtastic.org` and the Netlify deploy previews, `https://deploy-preview-*--jamtastic-teams.netlify.app`. A preview runs a PR's code, so only someone who can open a PR on the frontend that Netlify builds can put code on an allowed origin. Tokens live in each origin's own localStorage, so a preview can't read a session from `jamtastic.org`.
 
 ## What we don't trust
 
