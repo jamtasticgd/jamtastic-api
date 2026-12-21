@@ -1,0 +1,7 @@
+pt-BR:
+  actions:
+    team_members:
+      approve:
+        already_approved: Este membro já foi aprovado.
+      join:
+        already_a_member: Você já faz parte deste time.

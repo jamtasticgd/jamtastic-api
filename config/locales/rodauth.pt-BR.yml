@@ -1,0 +1,53 @@
+pt-BR:
+  rodauth:
+    already_an_account_with_this_login_message: Já existe uma conta com este e-mail.
+    attempt_to_create_unverified_account_error_flash: Já existe uma conta com este e-mail esperando confirmação. Abra o link que enviamos para você.
+    attempt_to_login_to_unverified_account_error_flash: Confirme seu e-mail antes de entrar. Abra o link que enviamos para você.
+    change_password_error_flash: Não foi possível alterar sua senha.
+    change_password_notice_flash: Sua senha foi alterada.
+    concurrent_password_update_message: Outra alteração de senha aconteceu ao mesmo tempo. Tente de novo.
+    contains_null_byte_message: contém um byte nulo
+    create_account_error_flash: Não foi possível criar sua conta.
+    create_account_notice_flash: Sua conta foi criada.
+    email_subject_prefix: "[Jamtastic] "
+    expired_jwt_access_token_message: O token de acesso expirou.
+    invalid_jwt_format_error_message: O token de acesso no cabeçalho Authorization é inválido.
+    invalid_password_message: e-mail ou senha incorretos
+    invalid_skills_message: contém uma habilidade que não existe
+    json_non_post_error_message: A API de autenticação aceita apenas POST.
+    json_not_accepted_error_message: 'Envie o cabeçalho Accept: application/json.'
+    jwt_refresh_invalid_token_message: O token de renovação é inválido ou expirou.
+    jwt_refresh_without_access_token_message: Envie o token de acesso junto com o token de renovação.
+    login_does_not_meet_requirements_message: não é um e-mail válido
+    login_error_flash: Não foi possível entrar. Confira o e-mail e a senha.
+    login_not_valid_email_message: não é um endereço de e-mail válido
+    login_notice_flash: Você entrou na sua conta.
+    login_too_long_message: deve ter no máximo %{login_maximum_length} caracteres
+    login_too_many_bytes_message: deve ter no máximo %{login_maximum_bytes} bytes
+    login_too_short_message: deve ter pelo menos %{login_minimum_length} caracteres
+    logins_do_not_match_message: os e-mails não são iguais
+    logout_notice_flash: Você saiu da sua conta.
+    name_blank_message: não pode ficar em branco
+    no_matching_login_message: e-mail ou senha incorretos
+    no_matching_reset_password_key_error_flash: Este link para redefinir a senha não vale mais. Peça um novo.
+    no_matching_verify_account_key_error_flash: Este link de confirmação não vale mais. Peça um novo e-mail de confirmação.
+    non_json_request_error_message: Envie a requisição em JSON.
+    password_does_not_meet_requirements_message: A sua senha não atende aos requisitos de segurança.
+    password_too_short_message: deve ter pelo menos %{password_minimum_length} caracteres
+    passwords_do_not_match_message: As senhas não são iguais
+    require_login_error_flash: Entre na sua conta para continuar.
+    reset_password_email_recently_sent_error_flash: Já enviamos um e-mail para redefinir sua senha há pouco. Confira a caixa de entrada e o spam.
+    reset_password_email_sent_notice_flash: Enviamos um e-mail com o link para redefinir sua senha.
+    reset_password_email_subject: Redefinir senha
+    reset_password_error_flash: Não foi possível redefinir sua senha.
+    reset_password_notice_flash: Sua senha foi redefinida.
+    reset_password_request_error_flash: Não foi possível enviar o link para redefinir a senha.
+    same_as_existing_password_message: deve ser diferente da senha atual
+    telegram_too_long_message: 'é longo demais (máximo: 64 caracteres)'
+    unverified_account_message: confirme seu e-mail antes de entrar
+    verify_account_email_recently_sent_error_flash: Já enviamos o e-mail de confirmação há pouco. Espere um instante antes de pedir outro.
+    verify_account_email_sent_notice_flash: Enviamos um e-mail com o link para confirmar sua conta.
+    verify_account_email_subject: Confirme seu e-mail
+    verify_account_error_flash: Não foi possível confirmar seu e-mail.
+    verify_account_notice_flash: Seu e-mail foi confirmado.
+    verify_account_resend_error_flash: Não foi possível reenviar o e-mail de confirmação.

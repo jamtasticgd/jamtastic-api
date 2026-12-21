@@ -1,24 +1,14 @@
+# frozen_string_literal: true
+
 class TeamMember < ApplicationRecord
-  ADMIN = 'admin'.freeze
-  MEMBER = 'member'.freeze
+  enum :kind, TeamMemberKind.ids.index_by(&:to_sym), validate: true
 
   belongs_to :team
-  belongs_to :user
+  belongs_to :account
 
-  validates :approved, inclusion: [true, false]
-  validates :kind, inclusion: [ADMIN, MEMBER]
+  validates :approved, inclusion: { in: [true, false] }
 
   scope :approved, -> { where(approved: true) }
   scope :pending, -> { where(approved: false) }
-
-  scope :members, -> { where(kind: MEMBER) }
-  scope :admin, -> { where(kind: ADMIN) }
-
-  def admin?
-    kind == ADMIN
-  end
-
-  def member?
-    kind == member
-  end
+  scope :by_account, ->(account) { where(account:) }
 end

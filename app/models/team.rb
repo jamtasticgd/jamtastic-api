@@ -1,20 +1,29 @@
+# frozen_string_literal: true
+
 class Team < ApplicationRecord
-  has_many :needed_skills, dependent: :destroy
+  has_many :needed_skills, dependent: :destroy, autosave: true
   has_many :team_members, dependent: :destroy
-  has_many :users, through: :team_members
+  has_many :accounts, through: :team_members
+  has_one :owner_membership, -> { admin }, class_name: "TeamMember", inverse_of: :team, dependent: nil
 
   validates :name, :description, presence: true
-  validates :approve_new_members, inclusion: [true, false]
+  validates :approve_new_members, inclusion: { in: [true, false] }
 
-  delegate :id, to: :user, prefix: true
-
-  scope :owned, ->(user) { joins(:team_members).where(team_members: { user:, kind: TeamMember::ADMIN }) }
-
-  def owner?(other_user)
-    owner.id == other_user&.id
-  end
+  scope :by_owner, ->(account) { where(id: TeamMember.admin.by_account(account).select(:team_id)) }
 
   def owner
-    team_members.find_by(kind: TeamMember::ADMIN).user
+    owner_membership&.account
+  end
+
+  def owned_by?(account)
+    account.present? && owner_membership&.account_id == account.id
+  end
+
+  def skills
+    needed_skills.map(&:skill)
+  end
+
+  def members_count
+    team_members.count(&:approved?)
   end
 end

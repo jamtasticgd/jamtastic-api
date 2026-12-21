@@ -1,4 +1,6 @@
+# frozen_string_literal: true
+
 class ApplicationMailer < ActionMailer::Base
-  default from: 'noreply@jamtastic.org'
-  layout 'mailer'
+  default from: -> { Rails.configuration.x.email_from }
+  layout "mailer"
 end
