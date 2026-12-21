@@ -21,15 +21,17 @@ Access tokens are short-lived JWTs. Refresh tokens are single-use: every refresh
 
 | Request | Body | Success |
 | --- | --- | --- |
-| `POST /auth/create-account` | `email`, `password`, `name`, `telegram` (optional), `skills` (optional, array of skill codes) | `200 { "success": "..." }`. Sends a verification email linking to `<FRONTEND_URL>/verify-account?key=<key>`. The account can't log in until it's verified. |
+| `POST /auth/create-account` | `email`, `password`, `name`, `telegram` (optional), `skills` (optional, array of skill codes) | `200 { "success": "..." }`. Queues a verification email linking to `<FRONTEND_URL>/verify-account?key=<key>`. The account can't log in until it's verified. |
 | `POST /auth/verify-account-resend` | `email` | `200 { "success": "..." }` |
 | `POST /auth/verify-account` | `key` | `200 { "success": "...", "access_token": "...", "refresh_token": "..." }`. Logs the account in. |
 | `POST /auth/login` | `email`, `password` | `200 { "success": "...", "access_token": "...", "refresh_token": "..." }` |
 | `POST /auth/jwt-refresh` | `refresh_token` (also send the current, possibly expired, `Authorization` header) | `200 { "access_token": "...", "refresh_token": "..." }` |
 | `POST /auth/logout` | `refresh_token` | `200 { "success": "..." }` |
-| `POST /auth/reset-password-request` | `email` | `200 { "success": "..." }`, whether or not the email has an account. Sends an email linking to `<FRONTEND_URL>/reset-password?key=<key>`. |
+| `POST /auth/reset-password-request` | `email` | `200 { "success": "..." }`, whether or not the email has an account. Queues an email linking to `<FRONTEND_URL>/reset-password?key=<key>`. |
 | `POST /auth/reset-password` | `key`, `password` | `200 { "success": "..." }` |
 | `POST /auth/change-password` | `password` (current), `new_password` | `200 { "success": "..." }` (authenticated) |
+
+Emails go out through the job queue, so a `200` means the email was queued, not delivered. A failed delivery is retried for about an hour.
 
 Passwords need at least 8 characters.
 

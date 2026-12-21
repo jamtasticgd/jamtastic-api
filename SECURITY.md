@@ -14,6 +14,7 @@ What the Jamtastic API protects, what it trusts, and what is out of scope. Read 
 - Rodauth serves `/auth/*` as JSON only. Login returns a short-lived access token (JWT, 30 minutes) and a single-use refresh token (14 days); every refresh rotates it, and logout deletes it.
 - Accounts made before Rodauth that never confirmed their email got a fresh verification key in the migration, so `verify-account-resend` sends them a new link.
 - An account can't log in until it verifies its email. Verification and password reset links point at the frontend (`FRONTEND_URL`), which posts the key back.
+- Those emails go through the job queue (`MailDeliveryJob`), so the link and its key sit in the job's arguments in `solid_queue_jobs` until the row is cleared. The job doesn't log its arguments, so keys stay out of the logs.
 - A password reset request answers the same whether the email has an account or not, so the endpoint doesn't reveal who has one.
 - Rack::Attack throttles the login, signup, reset and resend endpoints per IP and per email (`config/initializers/rack_attack.rb`). In production its counters live in `Rails.cache` (Solid Cache, in the database), so they survive restarts.
 - CORS only allows the origins in `CORS_ORIGINS`.

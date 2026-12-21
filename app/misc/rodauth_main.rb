@@ -44,7 +44,7 @@ class RodauthMain < Rodauth::Rails::Auth
     end
 
     send_email do |email|
-      ActiveRecord.after_all_transactions_commit { email.deliver_now }
+      ActiveRecord.after_all_transactions_commit { email.deliver_later }
     end
 
     create_verify_account_email do

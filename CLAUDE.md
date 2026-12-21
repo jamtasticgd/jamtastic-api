@@ -30,7 +30,7 @@ All code you generate or change (Ruby, specs, migrations, config) passes review 
 - Rodauth (`app/misc/rodauth_main.rb`) serves every `/auth/*` endpoint as JSON. Controllers read the logged-in account from the JWT (`Current.account`); `require_account` answers 401 without one.
 - Business logic lives in actions (`app/actions/<domain>/`, Interactor); controllers and jobs call them, actions don't call actions (chain them in a flow with `ApplicationOrganizer`). Check `result.success?`; a failed action exposes `result.record` (a model with errors) or `result.error` (a message), which `ApplicationController#render_failure` turns into a 422.
 - `app/serializers/` Blueprinter classes shape every response; responses are rooted (`{ team: ... }`, `{ teams: [...] }`).
-- `app/services/` (none yet) return objects from `app/responses/`; `app/jobs/` Solid Queue jobs that call an action or service and log the result.
+- `app/services/` (none yet) return objects from `app/responses/`; `app/jobs/` Solid Queue jobs that call an action or service and log the result; `MailDeliveryJob` only retries mail delivery.
 - Fixed value lists are `Dictionary` classes in `app/dictionaries/`, never model constants.
 - Every controller action authorizes with Pundit; load records with `policy_scope(Model).find(...)` then `authorize record`.
 - Scopes that filter by a related record are `by_<thing>`, never `of_<thing>`. Routes are RESTful and nested.
