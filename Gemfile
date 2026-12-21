@@ -10,7 +10,6 @@ gem "blueprinter", "~> 1.3"
 gem "bootsnap", require: false
 gem "interactor"
 gem "jwt", require: false
-gem "newrelic_rpm", "~> 10.9"
 gem "pg", "~> 1.7"
 gem "puma", "~> 8.1"
 gem "pundit", "~> 2.3"
@@ -24,14 +23,12 @@ gem "solid_cable"
 gem "solid_cache"
 gem "solid_queue"
 gem "tilt", "~> 2.10", require: false
-gem "tzinfo-data", platforms: [:windows, :jruby]
 
 group :development, :test do
   gem "brakeman", require: false
   gem "bundler-audit", require: false
   gem "dotenv-rails", "~> 3.2"
   gem "factory_bot_rails", "~> 6.5"
-  gem "faker", "~> 3.8"
   gem "parallel_tests"
   gem "prosopite"
   gem "rspec-rails", "~> 8.1"

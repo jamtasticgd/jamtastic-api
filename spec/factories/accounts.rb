@@ -3,7 +3,7 @@
 FactoryBot.define do
   factory :account do
     sequence(:email) { |n| "account#{n}@example.com" }
-    name { Faker::Name.name }
+    sequence(:name) { |n| "Pessoa #{n}" }
     password_hash { BCrypt::Password.create("password", cost: BCrypt::Engine::MIN_COST) }
     status { :verified }
 
