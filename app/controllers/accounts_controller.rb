@@ -12,7 +12,8 @@ class AccountsController < ApplicationController
   def update
     authorize current_account
 
-    result = Accounts::UpdateFlow.call(account: current_account, params: account_params, skills: skills_param)
+    result = Accounts::UpdateFlow.call(account: current_account, params: account_params.except(:skills),
+                                       skills: account_params[:skills])
 
     if result.success?
       render json: { account: AccountSerializer.render_as_hash(result.account, view: :private) }
@@ -24,10 +25,6 @@ class AccountsController < ApplicationController
   private
 
   def account_params
-    params.expect(account: [:name, :telegram])
-  end
-
-  def skills_param
-    params.dig(:account, :skills)&.then { |skills| Array(skills).map(&:to_s) }
+    @account_params ||= params.expect(account: [:name, :telegram, { skills: [] }])
   end
 end

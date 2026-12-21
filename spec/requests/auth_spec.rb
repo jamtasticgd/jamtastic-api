@@ -89,6 +89,21 @@ RSpec.describe "Authentication" do
   end
 
   describe "POST /auth/jwt-refresh" do
+    context "when the access token expired" do
+      it "returns new tokens" do
+        post "/auth/login", params: { email: create(:account).email, password: "password" }.to_json,
+                            headers: json_headers
+        tokens = response.parsed_body
+        headers = json_headers.merge("Authorization" => "Bearer #{tokens["access_token"]}")
+
+        travel 2.hours do
+          post "/auth/jwt-refresh", params: { refresh_token: tokens["refresh_token"] }.to_json, headers: headers
+        end
+
+        expect(response.parsed_body.keys).to include("access_token", "refresh_token")
+      end
+    end
+
     context "when the refresh token was already used" do
       it "refuses it" do
         post "/auth/login", params: { email: create(:account).email, password: "password" }.to_json,
@@ -100,6 +115,24 @@ RSpec.describe "Authentication" do
         post "/auth/jwt-refresh", params: { refresh_token: tokens["refresh_token"] }.to_json, headers: headers
 
         expect(response).to have_http_status(:bad_request)
+      end
+    end
+  end
+
+  describe "POST /auth/verify-account-resend" do
+    context "when the account was left unconfirmed by Devise" do
+      before do
+        account = create(:account, :unverified, email: "bob@example.com")
+        ActiveRecord::Base.connection.execute(<<~SQL.squish)
+          INSERT INTO account_verification_keys (id, key, email_last_sent)
+          VALUES ('#{account.id}', 'legacy-key', now() - interval '1 day')
+        SQL
+      end
+
+      it "emails a new verification link" do
+        post "/auth/verify-account-resend", params: { email: "bob@example.com" }.to_json, headers: json_headers
+
+        expect(ActionMailer::Base.deliveries.last.to).to eq(["bob@example.com"])
       end
     end
   end

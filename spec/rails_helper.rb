@@ -18,6 +18,7 @@ RSpec.configure do |config|
   config.include FactoryBot::Syntax::Methods
   config.include RodauthHelper, type: :request
   config.include ActiveJob::TestHelper
+  config.include ActiveSupport::Testing::TimeHelpers
 
   config.use_transactional_fixtures = true
   config.infer_spec_type_from_file_location!

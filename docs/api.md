@@ -13,7 +13,7 @@ Authenticated endpoints read `Authorization: Bearer <access_token>`.
 | 404 | `{ "error": "..." }` |
 | 422 | `{ "errors": [{ "field": "name", "message": "..." }] }`: `field` is `null` for errors that aren't about one field. |
 
-Authentication endpoints (`/auth/*`) use Rodauth's format instead: `{ "error": "...", "field-error": ["email", "..."] }`.
+Authentication endpoints (`/auth/*`) use Rodauth's format instead: `{ "error": "...", "field-error": ["email", "..."] }`. A wrong password answers 401 with a `field-error`; don't refresh the token for that one. An unverified account trying to log in gets 403. Responses that don't log anyone in (`create-account`, `reset-password-request`…) may include an anonymous `access_token`: ignore it.
 
 ## Authentication (`/auth`)
 
@@ -125,7 +125,7 @@ Approves a pending membership. Returns `200 { "membership": {...} }`, or `422` w
 
 ## Admin only
 
-Accounts with `admin: true` (set from the console) can call these.
+Accounts with `admin: true` can call these. Make an account admin with `bin/rails accounts:make_admin[email]`.
 
 - `PATCH /groups/:name`, body `{ "group": { "member_count": 330 } }`: updates a community group's member count (`telegram`). Returns `{ "group": { "name", "member_count", "updated_at" } }`.
 - `POST /companies`, body `{ "company": { "name", "email", "facebook", "twitter", "url", "logo" } }`: only `name` is required. Returns `201 { "company": {...} }`.

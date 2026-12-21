@@ -26,7 +26,7 @@ module Jamtastic
 
     config.api_only = true
 
-    config.x.frontend_url = ENV.fetch("FRONTEND_URL", "http://localhost:5173")
+    config.x.frontend_url = ENV.fetch("FRONTEND_URL") { Rails.env.local? ? "http://localhost:5173" : raise(KeyError, "FRONTEND_URL") }
     config.x.email_from = ENV.fetch("EMAIL_FROM", "noreply@jamtastic.org")
   end
 end

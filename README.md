@@ -42,6 +42,8 @@ bundle exec bundler-audit
 
 ## Deploy
 
-The app runs on Fly.io (`fly.toml`, `Dockerfile`). The Solid Queue worker runs inside Puma (`SOLID_QUEUE_IN_PUMA`). It needs these secrets besides the database ones: `SECRET_KEY_BASE`, `FRONTEND_URL`, `CORS_ORIGINS`, `APP_HOST`, `EMAIL_*`, `SENTRY_DSN` and `NEW_RELIC_LICENSE_KEY`.
+The app runs on Fly.io (`fly.toml`, `Dockerfile`). Migrations run once per deploy as Fly's release command. The Solid Queue worker runs inside Puma (`SOLID_QUEUE_IN_PUMA`); authentication emails are sent right after the request's transaction commits, not through the queue. It needs these secrets besides the database ones: `SECRET_KEY_BASE` (or `RAILS_MASTER_KEY`), `FRONTEND_URL`, `CORS_ORIGINS`, `APP_HOST`, `EMAIL_*`, `SENTRY_DSN` and `NEW_RELIC_LICENSE_KEY`. Production refuses to boot without `FRONTEND_URL` and `CORS_ORIGINS`.
+
+Give an account admin access (groups and companies endpoints) with `fly ssh console -C "bin/rails accounts:make_admin[email]"`.
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).

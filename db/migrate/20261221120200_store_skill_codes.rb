@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class StoreSkillCodes < ActiveRecord::Migration[8.1]
+  SKILL_CODES = ["art", "audio", "code", "game_design", "writing"].freeze
+
   def up
     move_to_skill_code :needed_skills, :team_id
     move_to_skill_code :known_skills, :account_id
@@ -18,6 +20,9 @@ class StoreSkillCodes < ActiveRecord::Migration[8.1]
 
     execute <<~SQL.squish
       UPDATE #{table} SET skill = skills.code FROM skills WHERE skills.id = #{table}.skill_id
+    SQL
+    execute <<~SQL.squish
+      DELETE FROM #{table} WHERE skill IS NULL OR skill NOT IN (#{SKILL_CODES.map { |code| quote(code) }.join(", ")})
     SQL
     execute <<~SQL.squish
       DELETE FROM #{table} duplicate USING #{table} kept

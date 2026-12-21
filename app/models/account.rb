@@ -9,7 +9,7 @@ class Account < ApplicationRecord
   has_many :teams, through: :team_members
   has_many :known_skills, dependent: :destroy, autosave: true
 
-  validates :name, presence: true
+  validates :name, presence: true, if: -> { new_record? || will_save_change_to_name? }
   validates :telegram, length: { maximum: 64 }
 
   def skills

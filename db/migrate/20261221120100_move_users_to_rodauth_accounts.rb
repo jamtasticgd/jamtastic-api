@@ -45,6 +45,7 @@ class MoveUsersToRodauthAccounts < ActiveRecord::Migration[8.1]
     DEVISE_COLUMNS.each_key { |column| remove_column :accounts, column }
 
     create_rodauth_tables
+    create_verification_keys_for_unverified_accounts
   end
 
   def down
@@ -52,6 +53,14 @@ class MoveUsersToRodauthAccounts < ActiveRecord::Migration[8.1]
   end
 
   private
+
+  def create_verification_keys_for_unverified_accounts
+    execute <<~SQL.squish
+      INSERT INTO account_verification_keys (id, key, requested_at, email_last_sent)
+      SELECT id, translate(encode(gen_random_bytes(32), 'base64'), '+/=', '-_'), now(), now() - interval '1 day'
+      FROM accounts WHERE status = 1
+    SQL
+  end
 
   def create_rodauth_tables
     create_table :account_verification_keys, id: :uuid, default: nil do |t|

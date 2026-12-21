@@ -4,6 +4,18 @@ require "rails_helper"
 
 RSpec.describe "Accounts" do
   describe "GET /me" do
+    context "when the access token expired" do
+      it "returns unauthorized" do
+        headers = login_as(create(:account))
+
+        travel 2.hours do
+          get "/me", headers: headers
+        end
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
     context "when logged in" do
       it "returns the account" do
         account = create(:account, telegram: "ana")
@@ -36,6 +48,18 @@ RSpec.describe "Accounts" do
         patch "/me", params: { account: { name: "Ana", skills: ["art", "writing"] } }.to_json, headers: headers
 
         expect(response.parsed_body["account"]).to include("name" => "Ana", "skills" => ["art", "writing"])
+      end
+    end
+
+    context "when an account from before names were required changes only its skills" do
+      it "updates the skills" do
+        account = create(:account)
+        account.update_column(:name, nil)
+        headers = login_as(account)
+
+        patch "/me", params: { account: { skills: ["art"] } }.to_json, headers: headers
+
+        expect(response.parsed_body.dig("account", "skills")).to eq(["art"])
       end
     end
 

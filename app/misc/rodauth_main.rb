@@ -17,6 +17,9 @@ class RodauthMain < Rodauth::Rails::Auth
 
     only_json? true
     jwt_secret { hmac_secret }
+    expired_jwt_access_token_status 401
+    allow_refresh_with_expired_jwt_access_token? true
+    already_logged_in { nil }
 
     account_status_column :status
     account_password_hash_column :password_hash
@@ -41,7 +44,7 @@ class RodauthMain < Rodauth::Rails::Auth
     end
 
     send_email do |email|
-      db.after_commit { email.deliver_later }
+      ActiveRecord.after_all_transactions_commit { email.deliver_now }
     end
 
     create_verify_account_email do
