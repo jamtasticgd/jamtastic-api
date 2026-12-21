@@ -22,6 +22,17 @@ RSpec.describe "Teams" do
                   { "name" => team.name, "skills" => ["art"], "members_count" => 1 }])
       end
     end
+
+    context "when the newest team is closed" do
+      before { create(:team, :closed, :with_owner, name: "Closed") }
+
+      it "lists it after the open ones" do
+        get "/teams", headers: json_headers
+
+        expect(response.parsed_body["teams"].map { |team| team.slice("name", "closed") })
+          .to eq([{ "name" => team.name, "closed" => false }, { "name" => "Closed", "closed" => true }])
+      end
+    end
   end
 
   describe "GET /teams/:id" do
@@ -109,6 +120,16 @@ RSpec.describe "Teams" do
         patch "/teams/#{team.id}", params: { team: { name: "Renamed", skills: ["audio"] } }.to_json, headers: headers
 
         expect(response.parsed_body["team"]).to include("name" => "Renamed", "skills" => ["audio"])
+      end
+    end
+
+    context "when the owner closes it" do
+      it "marks it closed" do
+        headers = login_as(owner)
+
+        patch "/teams/#{team.id}", params: { team: { closed: true } }.to_json, headers: headers
+
+        expect(response.parsed_body.dig("team", "closed")).to be(true)
       end
     end
 

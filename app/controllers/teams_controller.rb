@@ -7,7 +7,7 @@ class TeamsController < ApplicationController
     authorize Team
 
     teams = policy_scope(Team).includes(:needed_skills, :team_members,
-                                        owner_membership: :account).order(created_at: :desc)
+                                        owner_membership: :account).order(closed: :asc, created_at: :desc)
 
     render json: { teams: TeamSerializer.render_as_hash(teams) }
   end
@@ -57,7 +57,7 @@ class TeamsController < ApplicationController
   private
 
   def team_params
-    params.expect(team: [:name, :description, :approve_new_members, { skills: [] }])
+    params.expect(team: [:name, :description, :approve_new_members, :closed, { skills: [] }])
   end
 
   def render_team(team, status: :ok)

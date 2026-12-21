@@ -5,7 +5,8 @@
 # @!attribute [r] account
 #   @return [Account] the team's owner
 # @!attribute [r] params
-#   @return [Hash] `name`, `description`, `approve_new_members` and `skills` (codes from {Skill})
+#   @return [Hash] `name`, `description`, `approve_new_members`, `skills` (codes from {Skill}) and, optionally,
+#     `closed`
 #
 # @example
 #   result = Teams::Create.call(account: current_account, params: { name: "Pixel Pirates", description: "...",

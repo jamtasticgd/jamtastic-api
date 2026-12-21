@@ -3,7 +3,9 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
-  resource :me, only: [:show, :update], controller: "accounts"
+  resource :me, only: [:show, :update], controller: "accounts" do
+    resources :teams, only: [:index], module: :accounts
+  end
   resources :skills, only: [:index]
   resources :teams, only: [:index, :show, :create, :update, :destroy] do
     resources :memberships, only: [:create, :destroy], module: :teams do

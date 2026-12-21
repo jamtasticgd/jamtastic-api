@@ -37,6 +37,7 @@ pt-BR:
         skill: Habilidade
       team:
         approve_new_members: Aprovar novos membros
+        closed: Fechado
         description: Descrição
         name: Nome
       team_member:
