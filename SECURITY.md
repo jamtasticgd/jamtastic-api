@@ -7,7 +7,7 @@ What the Jamtastic API protects, what it trusts, and what is out of scope. Read 
 1. **Accounts**: emails, password hashes (bcrypt, in `accounts.password_hash`) and refresh tokens (`account_jwt_refresh_keys`). Accounts made before Rodauth kept their Devise bcrypt hash, which Rodauth checks as is.
 2. **Contact details**: an account's email and Telegram handle are returned only to the account itself (`GET /me`). Team pages show members' names only.
 3. **Who changes what**: only a team's owner edits or deletes it, approves members or removes others; a member only removes their own membership. Only admins (`accounts.admin`, set from the console) change groups and companies.
-4. **Production secrets**: `SECRET_KEY_BASE` (signs the JWTs and HMACs the email tokens; rotating it logs everyone out and voids every emailed link), the database and SMTP credentials, and the Sentry and New Relic keys. They live in Fly secrets, never in the repo.
+4. **Production secrets**: `SECRET_KEY_BASE` (signs the JWTs and HMACs the email tokens; rotating it logs everyone out and voids every emailed link), the database and SMTP credentials, and the Sentry key. They live in Fly secrets, never in the repo.
 
 ## How authentication works
 
@@ -26,4 +26,4 @@ What the Jamtastic API protects, what it trusts, and what is out of scope. Read 
 
 ## Who we trust
 
-**Fly.io** (hosting, Postgres), the **SMTP provider**, **Sentry** and **New Relic**. A breach on their side is out of scope here.
+**Fly.io** (hosting, Postgres), the **SMTP provider** and **Sentry**. A breach on their side is out of scope here.
