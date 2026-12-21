@@ -1,0 +1,34 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe TeamMembers::Join do
+  let_it_be(:account) { create(:account) }
+
+  describe ".call" do
+    context "when the team approves new members" do
+      it "creates a pending membership" do
+        result = described_class.call(team: create(:team, :approving_members), account:)
+
+        expect([result.team_member.member?, result.team_member.approved?]).to eq([true, false])
+      end
+    end
+
+    context "when the team takes anyone" do
+      it "creates an approved membership" do
+        result = described_class.call(team: create(:team), account:)
+
+        expect(result.team_member.approved?).to be(true)
+      end
+    end
+
+    context "when the account is already in the team" do
+      it "fails" do
+        team = create(:team)
+        create(:team_member, :pending, team:, account:)
+
+        expect(described_class.call(team:, account:).error).to eq("Você já faz parte deste time.")
+      end
+    end
+  end
+end
