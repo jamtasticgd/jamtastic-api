@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "net/smtp"
+
 class MailDeliveryJob < ActionMailer::MailDeliveryJob
   self.log_arguments = false
 
