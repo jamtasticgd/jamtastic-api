@@ -26,6 +26,23 @@ RSpec.describe "Authentication" do
       end
     end
 
+    context "when the mail server rejects the login" do
+      let(:params) { { email: "ana@example.com", password: "password1", name: "Ana", skills: [] } }
+
+      before do
+        rejection = Net::SMTPAuthenticationError.new(Net::SMTP::Response.parse("535 5.7.8 authentication failed"))
+        allow(RodauthMailer).to receive(:deliver_mail).and_raise(rejection)
+      end
+
+      it "creates the account and retries the email later" do
+        post "/auth/create-account", params: params.to_json, headers: json_headers
+        perform_enqueued_jobs
+
+        expect([response.status, Account.exists?(email: "ana@example.com"), enqueued_jobs.pluck("job_class")])
+          .to eq([200, true, ["MailDeliveryJob"]])
+      end
+    end
+
     context "when the name is blank" do
       it "returns the error on the name field" do
         post "/auth/create-account", params: { email: "ana@example.com", password: "password1", name: "" }.to_json,
@@ -155,6 +172,7 @@ RSpec.describe "Authentication" do
 
       it "emails a new verification link" do
         post "/auth/verify-account-resend", params: { email: "bob@example.com" }.to_json, headers: json_headers
+        perform_enqueued_jobs
 
         expect(ActionMailer::Base.deliveries.last.to).to eq(["bob@example.com"])
       end
