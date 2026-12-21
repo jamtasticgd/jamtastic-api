@@ -6,6 +6,6 @@ class EventSerializer < Blueprinter::Base
   fields :name, :description, :theme, :starts_at, :ends_at, :teams_count
 
   view :reference do
-    excludes :description, :theme, :starts_at, :ends_at, :teams_count
+    excludes :description, :theme, :teams_count
   end
 end

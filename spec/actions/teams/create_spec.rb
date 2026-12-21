@@ -17,6 +17,15 @@ RSpec.describe Teams::Create do
       end
     end
 
+    context "when the event has not started yet" do
+      it "creates the team" do
+        result = described_class.call(account:, event: create(:event, :upcoming),
+                                      params: { name: "Pixel", description: "Jam", approve_new_members: true })
+
+        expect(result.success?).to be(true)
+      end
+    end
+
     context "when the event has ended" do
       it "fails with a message" do
         result = described_class.call(account:, event: create(:event, :past),

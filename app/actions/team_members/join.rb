@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # Adds an account to a team as a member. The membership waits for the owner's approval when the team
-# approves new members, and is approved right away otherwise. A closed team takes no one.
+# approves new members, and is approved right away otherwise. A closed team, or one whose jam has ended,
+# takes no one.
 #
 # @!attribute [r] team
 #   @return [Team] the team to join
@@ -19,6 +20,7 @@ module TeamMembers
     attributes :team, :account
 
     def call
+      fail!(error: t(".event_ended")) if team.event.ended?
       fail!(error: t(".team_closed")) if team.closed?
       fail!(error: t(".already_a_member")) if team.team_members.by_account(account).exists?
 

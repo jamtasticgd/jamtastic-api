@@ -77,7 +77,7 @@ An event is a game jam. Teams are made per event: every team belongs to exactly 
 }
 ```
 
-`description` and `theme` can be `null` (the theme is usually revealed when the jam starts). A team's `event` is the short form `{ "id", "name" }`.
+`description` and `theme` can be `null` (the theme is usually revealed when the jam starts). A team's `event` is the short form `{ "id", "name", "starts_at", "ends_at" }`.
 
 ### `GET /events`
 
@@ -93,7 +93,7 @@ An event is a game jam. Teams are made per event: every team belongs to exactly 
 
 ### `POST /events/:event_id/teams` (authenticated)
 
-Same body and response as `POST /teams`, without `event_id`. Returns `404` when the event doesn't exist, and `422 { "errors": [{ "field": null, "message": "Esta jam já terminou e não aceita novos times." }] }` when the event has ended.
+Same body and response as `POST /teams`, without `event_id`. Returns `404` when the event doesn't exist, and `422 { "errors": [{ "field": null, "message": "Esta jam já terminou e não aceita novos times." }] }` when the event has ended. An event that hasn't started yet takes teams.
 
 Admins manage events, see [Admin only](#admin-only).
 
@@ -112,13 +112,13 @@ A team has one owner (the account that created it, `kind: "admin"`) and members 
   "closed": false,
   "skills": ["code", "audio"],
   "members_count": 3,
-  "event": { "id": "uuid", "name": "Jam de Verão" },
+  "event": { "id": "uuid", "name": "Jam de Verão", "starts_at": "2026-12-19T12:00:00Z", "ends_at": "2026-12-23T12:00:00Z" },
   "owner": { "id": "uuid", "name": "Ana" },
   "created_at": "2026-12-21T12:00:00Z"
 }
 ```
 
-`skills` are the skills the team is looking for. A `closed` team takes no new members: its owner closed it, usually because it's full. `members_count` counts approved members, the owner included.
+`event` is the team's event (game jam), with its dates so a client can tell whether it has ended. `skills` are the skills the team is looking for. A `closed` team takes no new members: its owner closed it, usually because it's full. `members_count` counts approved members, the owner included.
 
 ### `GET /teams`
 
@@ -159,7 +159,7 @@ Same body as create, every key optional. `event_id` is ignored: a team never cha
 
 ### `POST /teams/:team_id/memberships` (authenticated)
 
-Joins the team. Returns `201 { "membership": { "id", "kind", "approved" } }`; `approved` is `false` when the team approves new members. Returns `422` when the account is already in the team (approved or pending), or when the team is closed. Closing a team keeps its pending requests: the owner can still approve or reject them.
+Joins the team. Returns `201 { "membership": { "id", "kind", "approved" } }`; `approved` is `false` when the team approves new members. Returns `422` when the account is already in the team (approved or pending), when the team is closed, or when the team's event has ended (`"Esta jam já terminou e não aceita novos membros."`). Closing a team keeps its pending requests: the owner can still approve or reject them. When the event ends, the owner can still reject them but no longer approve them.
 
 ### `DELETE /teams/:team_id/memberships/:id` (authenticated)
 
@@ -167,7 +167,7 @@ The owner removes anyone but themselves; a member removes only their own members
 
 ### `POST /teams/:team_id/memberships/:membership_id/approval` (owner)
 
-Approves a pending membership. Returns `200 { "membership": {...} }`, or `422` when it's already approved.
+Approves a pending membership. Returns `200 { "membership": {...} }`, or `422` when it's already approved or when the team's event has ended.
 
 ## Admin only
 
