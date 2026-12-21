@@ -3,6 +3,10 @@
 module RodauthTranslatedMessages
   private
 
+  def invalid_previous_password_message
+    I18n.t("rodauth.invalid_current_password_message")
+  end
+
   def login_does_not_meet_requirements_message
     login_requirement_message || I18n.t("rodauth.login_does_not_meet_requirements_message")
   end

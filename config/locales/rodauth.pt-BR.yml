@@ -11,6 +11,7 @@ pt-BR:
     create_account_notice_flash: Sua conta foi criada.
     email_subject_prefix: "[Jamtastic] "
     expired_jwt_access_token_message: O token de acesso expirou.
+    invalid_current_password_message: senha atual incorreta
     invalid_jwt_format_error_message: O token de acesso no cabeçalho Authorization é inválido.
     invalid_password_message: e-mail ou senha incorretos
     invalid_skills_message: contém uma habilidade que não existe

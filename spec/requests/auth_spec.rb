@@ -77,6 +77,17 @@ RSpec.describe "Authentication" do
       end
     end
 
+    context "when the password is wrong" do
+      before { create(:account, email: "ana@example.com") }
+
+      it "returns the error on the password field" do
+        post "/auth/login", params: { email: "ana@example.com", password: "wrong-password" }.to_json,
+                            headers: json_headers
+
+        expect(response.parsed_body["field-error"]).to eq(["password", "e-mail ou senha incorretos"])
+      end
+    end
+
     context "when the account is unverified" do
       before { create(:account, :unverified, email: "ana@example.com") }
 
@@ -115,6 +126,19 @@ RSpec.describe "Authentication" do
         post "/auth/jwt-refresh", params: { refresh_token: tokens["refresh_token"] }.to_json, headers: headers
 
         expect(response).to have_http_status(:bad_request)
+      end
+    end
+  end
+
+  describe "POST /auth/change-password" do
+    context "when the current password is wrong" do
+      let(:headers) { login_as(create(:account)) }
+
+      it "returns the error on the password field" do
+        post "/auth/change-password", params: { password: "wrong-password", new_password: "novasenha99" }.to_json,
+                                      headers: headers
+
+        expect(response.parsed_body["field-error"]).to eq(["password", "senha atual incorreta"])
       end
     end
   end
