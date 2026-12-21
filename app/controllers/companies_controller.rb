@@ -1,15 +1,17 @@
 # frozen_string_literal: true
 
 class CompaniesController < ApplicationController
-  contracts create: Companies::CreateContract
+  before_action :require_account
 
   def create
-    company = Company.new(contract_result.to_h)
+    authorize Company
 
-    if company.save
-      render(json: CompaniesSerializer.render(company), status: :created)
+    result = Companies::Create.call(params: params.expect(company: [:name, :email, :facebook, :twitter, :url, :logo]))
+
+    if result.success?
+      render json: { company: CompanySerializer.render_as_hash(result.company) }, status: :created
     else
-      render(json: Models::ErrorsSerializer.render(company), status: :unprocessable_content)
+      render_failure(result)
     end
   end
 end

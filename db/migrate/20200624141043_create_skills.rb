@@ -1,6 +1,6 @@
 class CreateSkills < ActiveRecord::Migration[6.0]
   def change
-    create_table :skills, id: :uuid  do |t|
+    create_table :skills, id: :uuid do |t|
       t.string :code
 
       t.timestamps

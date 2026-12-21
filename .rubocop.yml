@@ -1,69 +1,229 @@
 plugins:
-  - rubocop-factory_bot
   - rubocop-performance
   - rubocop-rails
-  - rubocop-rspec
-  - rubocop-rspec_rails
+
+require:
+  - ./lib/rubocop/cop/jamtastic.rb
+
+inherit_mode:
+  merge:
+    - Exclude
 
 AllCops:
   NewCops: enable
-
-  Exclude:
-    - 'bin/**/*'
-    - 'config/**/*'
-    - 'db/**/*'
-    - 'lib/tasks/**/*'
-    - 'node_modules/**/*'
-    - 'spec/rails_helper.rb'
-    - 'spec/spec_helper.rb'
-    - 'vendor/**/*'
+  SuggestExtensions: false
   TargetRubyVersion: 4.0
+  Exclude:
+    - "bin/**/*"
+    - "vendor/**/*"
+    - "tmp/**/*"
+    - "db/schema.rb"
+    - "db/migrate/2019*"
+    - "db/migrate/2020*"
+    - "db/migrate/2021*"
+    - "db/migrate/2023*"
 
-Layout/ArgumentAlignment:
-  EnforcedStyle: with_fixed_indentation
+Layout/CaseIndentation:
+  EnforcedStyle: end
+
+Layout/EndAlignment:
+  EnforcedStyleAlignWith: variable
+
+Layout/FirstArrayElementIndentation:
+  EnforcedStyle: consistent
 
 Layout/LineLength:
   Max: 120
 
-Metrics/BlockLength:
+Layout/MultilineMethodCallIndentation:
+  EnforcedStyle: indented
+
+Layout/SpaceInsideBlockBraces:
+  EnforcedStyleForEmptyBraces: space
+
+Layout/SpaceInsideHashLiteralBraces:
+  EnforcedStyle: space
+  EnforcedStyleForEmptyBraces: no_space
+
+Metrics/AbcSize:
+  Max: 30
   Exclude:
-    - 'spec/**/*'
+    - "db/**/*"
+
+Metrics/BlockLength:
+  CountAsOne:
+    - array
+    - hash
+    - heredoc
+    - method_call
+  Exclude:
+    - "app/misc/rodauth_main.rb"
+    - "config/**/*"
+    - "db/**/*"
+    - "lib/tasks/**/*"
+    - "spec/**/*"
+
+Metrics/ClassLength:
+  Max: 150
+  CountAsOne:
+    - array
+    - hash
+    - heredoc
+    - method_call
+  Exclude:
+    - "db/**/*"
 
 Metrics/MethodLength:
-    Max: 12
+  Max: 20
+  CountAsOne:
+    - array
+    - hash
+    - heredoc
+    - method_call
+  Exclude:
+    - "db/**/*"
 
-Naming/RescuedExceptionsVariableName:
-  PreferredName: error
+Metrics/ParameterLists:
+  CountKeywordArgs: false
 
-RSpec/ContextWording:
-  Enabled: false
+Rails/CreateTableWithTimestamps:
+  Exclude:
+    - "db/migrate/20261221120100_move_users_to_rodauth_accounts.rb"
 
-RSpec/ExampleLength:
-  Enabled: false
-
-RSpec/NestedGroups:
-  Enabled: false
-
-RSpec/PredicateMatcher:
-  Enabled: false
-
-Style/AsciiComments:
-  Enabled: false
+Rails/SkipsModelValidations:
+  Exclude:
+    - "spec/**/*"
 
 Style/BlockDelimiters:
   EnforcedStyle: braces_for_chaining
 
-Style/ClassVars:
-  Enabled: false
-
 Style/ClassAndModuleChildren:
-  Enabled: false
+  Exclude:
+    - "config/initializers/**/*"
 
 Style/Documentation:
   Enabled: false
 
-Style/FrozenStringLiteralComment:
-  Enabled: false
+Style/FormatString:
+  EnforcedStyle: percent
 
-Style/HashAsLastArrayItem:
-  EnforcedStyle: no_braces
+Style/HashSyntax:
+  EnforcedShorthandSyntax: either
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+Style/SymbolArray:
+  EnforcedStyle: brackets
+
+Style/WordArray:
+  EnforcedStyle: brackets
+
+Jamtastic/NoComments:
+  Enabled: true
+  Include:
+    - "app/services/**/*.rb"
+    - "app/controllers/**/*.rb"
+    - "spec/**/*.rb"
+
+Jamtastic/SpecNoHelperMethods:
+  Enabled: true
+  Include:
+    - "spec/**/*_spec.rb"
+
+Jamtastic/SpecContextsOrExamples:
+  Enabled: true
+  Include:
+    - "spec/**/*_spec.rb"
+
+Jamtastic/SpecItNoCondition:
+  Enabled: true
+  Include:
+    - "spec/**/*_spec.rb"
+
+Jamtastic/FactoryAssociationInTrait:
+  Enabled: true
+  Include:
+    - "spec/factories/**/*.rb"
+
+Jamtastic/ControllerFindThroughPolicyScope:
+  Enabled: true
+  Include:
+    - "app/controllers/**/*.rb"
+
+Jamtastic/ControllerAuthorizeFirst:
+  Enabled: true
+  Include:
+    - "app/controllers/**/*.rb"
+
+Jamtastic/ActionNoInlineActionCalls:
+  Enabled: true
+  Include:
+    - "app/actions/**/*.rb"
+
+Jamtastic/ActionYardHeader:
+  Enabled: true
+  Include:
+    - "app/actions/**/*.rb"
+
+Jamtastic/JobHandlesResult:
+  Enabled: true
+  Include:
+    - "app/jobs/**/*.rb"
+
+Jamtastic/JobPerformsSingleRecord:
+  Enabled: true
+  Include:
+    - "app/jobs/**/*.rb"
+
+Jamtastic/ResponseNestedObjectOwnFile:
+  Enabled: true
+  Include:
+    - "app/responses/**/*.rb"
+
+Jamtastic/ServiceReturnsResponse:
+  Enabled: true
+  Include:
+    - "app/services/**/*.rb"
+
+Jamtastic/ScopeByPrefix:
+  Enabled: true
+  Include:
+    - "app/models/**/*.rb"
+
+Jamtastic/NoBulkDeletes:
+  Enabled: true
+  Include:
+    - "app/**/*.rb"
+    - "lib/tasks/**/*.rake"
+
+Jamtastic/ModelCallbackNoJobs:
+  Enabled: true
+  Include:
+    - "app/models/**/*.rb"
+
+Jamtastic/ModelErrorsUseSymbolKeys:
+  Enabled: true
+  Include:
+    - "app/models/**/*.rb"
+
+Jamtastic/NoRawSqlOrdering:
+  Enabled: true
+  Include:
+    - "app/controllers/**/*.rb"
+    - "app/models/**/*.rb"
+    - "app/queries/**/*.rb"
+
+Jamtastic/NoHardcodedText:
+  Enabled: true
+  Include:
+    - "app/actions/**/*.rb"
+    - "app/services/**/*.rb"
+    - "app/controllers/**/*.rb"
+    - "app/responses/**/*.rb"
+    - "app/models/**/*.rb"
+    - "app/jobs/**/*.rb"
+    - "app/policies/**/*.rb"

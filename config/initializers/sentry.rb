@@ -1,5 +1,5 @@
-# Be sure to restart your server when you modify this file.
+# frozen_string_literal: true
 
 Sentry.init do |config|
-  config.enabled_environments = ['production', 'staging']
+  config.enabled_environments = ["production", "staging"]
 end

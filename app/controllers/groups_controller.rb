@@ -1,15 +1,18 @@
 # frozen_string_literal: true
 
 class GroupsController < ApplicationController
-  contracts update: Groups::UpdateContract
+  before_action :require_account
 
   def update
-    group = Group.find_by!(name: contract_result[:id])
+    group = policy_scope(Group).find_by!(name: params.expect(:name))
+    authorize group
 
-    if group.update(member_count: contract_result[:member_count])
-      render(json: GroupsSerializer.render(group), status: :ok)
+    result = Groups::Update.call(group:, params: params.expect(group: [:member_count]))
+
+    if result.success?
+      render json: { group: GroupSerializer.render_as_hash(result.group) }
     else
-      render(json: Models::ErrorsSerializer.render(group), status: :unprocessable_content)
+      render_failure(result)
     end
   end
 end

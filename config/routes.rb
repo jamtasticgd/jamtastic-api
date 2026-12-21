@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
-  mount_devise_token_auth_for 'User', at: 'users', controllers: {
-    registrations: 'users/registrations',
-    confirmations: 'users/confirmations'
-  }
+  get "up" => "rails/health#show", as: :rails_health_check
 
-  resources :groups, only: [:update]
-  resources :companies, only: [:create]
+  resource :me, only: [:show, :update], controller: "accounts"
   resources :skills, only: [:index]
-  resources :teams, only: %i[create index show destroy update] do
-    resources :enrollments, only: %i[create destroy], module: :teams do
-      resources :approvals, only: [:create], module: :enrollments
+  resources :teams, only: [:index, :show, :create, :update, :destroy] do
+    resources :memberships, only: [:create, :destroy], module: :teams do
+      resource :approval, only: [:create], module: :memberships
     end
   end
+  resources :groups, only: [:update], param: :name
+  resources :companies, only: [:create]
+
+  mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 end

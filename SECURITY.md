@@ -1,0 +1,28 @@
+# Security
+
+What the Jamtastic API protects, what it trusts, and what is out of scope. Read it before changing authentication, authorization or an outside service, and update it in the same PR when one of those changes.
+
+## What we protect
+
+1. **Accounts**: emails, password hashes (bcrypt, in `accounts.password_hash`) and refresh tokens (`account_jwt_refresh_keys`). Accounts made before Rodauth kept their Devise bcrypt hash, which Rodauth checks as is.
+2. **Contact details**: an account's email and Telegram handle are returned only to the account itself (`GET /me`). Team pages show members' names only.
+3. **Who changes what**: only a team's owner edits or deletes it, approves members or removes others; a member only removes their own membership. Only admins (`accounts.admin`, set from the console) change groups and companies.
+4. **Production secrets**: `SECRET_KEY_BASE` (signs the JWTs and HMACs the email tokens; rotating it logs everyone out and voids every emailed link), the database and SMTP credentials, and the Sentry and New Relic keys. They live in Fly secrets, never in the repo.
+
+## How authentication works
+
+- Rodauth serves `/auth/*` as JSON only. Login returns a short-lived access token (JWT, 30 minutes) and a single-use refresh token (14 days); every refresh rotates it, and logout deletes it.
+- Accounts made before Rodauth that never confirmed their email got a fresh verification key in the migration, so `verify-account-resend` sends them a new link.
+- An account can't log in until it verifies its email. Verification and password reset links point at the frontend (`FRONTEND_URL`), which posts the key back.
+- A password reset request answers the same whether the email has an account or not, so the endpoint doesn't reveal who has one.
+- Rack::Attack throttles the login, signup, reset and resend endpoints per IP and per email (`config/initializers/rack_attack.rb`). Its counters live in each process's memory.
+- CORS only allows the origins in `CORS_ORIGINS`.
+
+## What we don't trust
+
+- **Every visitor and every account.** Anyone can create an account, so a login protects nothing on its own: every controller action authorizes with Pundit (`verify_authorized`) and loads records through `policy_scope`.
+- **Request bodies.** Controllers read params with `params.expect`; skill codes are checked against the `Skill` dictionary.
+
+## Who we trust
+
+**Fly.io** (hosting, Postgres), the **SMTP provider**, **Sentry** and **New Relic**. A breach on their side is out of scope here.

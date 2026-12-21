@@ -2,8 +2,8 @@
 
 class SkillsController < ApplicationController
   def index
-    skills = Skill.all
+    authorize Skill
 
-    render json: SkillsSerializer.render(skills)
+    render json: { skills: SkillSerializer.render_as_hash(Skill.all.to_a) }
   end
 end

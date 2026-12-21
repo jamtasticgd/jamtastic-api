@@ -1,0 +1,44 @@
+pt-BR:
+  activerecord:
+    models:
+      account:
+        one: Conta
+        other: Contas
+      company:
+        one: Empresa
+        other: Empresas
+      group:
+        one: Grupo
+        other: Grupos
+      team:
+        one: Time
+        other: Times
+      team_member:
+        one: Membro
+        other: Membros
+    attributes:
+      account:
+        email: E-mail
+        name: Nome
+        telegram: Telegram
+      company:
+        email: E-mail
+        facebook: Facebook
+        logo: Logo
+        name: Nome
+        twitter: Twitter
+        url: Site
+      group:
+        member_count: Número de membros
+        name: Nome
+      known_skill:
+        skill: Habilidade
+      needed_skill:
+        skill: Habilidade
+      team:
+        approve_new_members: Aprovar novos membros
+        description: Descrição
+        name: Nome
+      team_member:
+        approved: Aprovado
+        kind: Tipo

@@ -1,0 +1,131 @@
+# Jamtastic API
+
+JSON only. Send `Content-Type: application/json` and `Accept: application/json` on every request. Keys are `snake_case`. Text returned by the API (errors, skill names) is in Portuguese (pt-BR).
+
+Authenticated endpoints read `Authorization: Bearer <access_token>`.
+
+## Errors
+
+| Status | Body |
+| --- | --- |
+| 401 | `{ "error": "..." }`: missing or expired access token. Refresh it and retry once. |
+| 403 | `{ "error": "..." }`: the account can't do this. |
+| 404 | `{ "error": "..." }` |
+| 422 | `{ "errors": [{ "field": "name", "message": "..." }] }`: `field` is `null` for errors that aren't about one field. |
+
+Authentication endpoints (`/auth/*`) use Rodauth's format instead: `{ "error": "...", "field-error": ["email", "..."] }`. A wrong password answers 401 with a `field-error`; don't refresh the token for that one. An unverified account trying to log in gets 403. Responses that don't log anyone in (`create-account`, `reset-password-request`…) may include an anonymous `access_token`: ignore it.
+
+## Authentication (`/auth`)
+
+Access tokens are short-lived JWTs. Refresh tokens are single-use: every refresh returns a new pair.
+
+| Request | Body | Success |
+| --- | --- | --- |
+| `POST /auth/create-account` | `email`, `password`, `name`, `telegram` (optional), `skills` (optional, array of skill codes) | `200 { "success": "..." }`. Sends a verification email linking to `<FRONTEND_URL>/verify-account?key=<key>`. The account can't log in until it's verified. |
+| `POST /auth/verify-account-resend` | `email` | `200 { "success": "..." }` |
+| `POST /auth/verify-account` | `key` | `200 { "success": "...", "access_token": "...", "refresh_token": "..." }`. Logs the account in. |
+| `POST /auth/login` | `email`, `password` | `200 { "success": "...", "access_token": "...", "refresh_token": "..." }` |
+| `POST /auth/jwt-refresh` | `refresh_token` (also send the current, possibly expired, `Authorization` header) | `200 { "access_token": "...", "refresh_token": "..." }` |
+| `POST /auth/logout` | `refresh_token` | `200 { "success": "..." }` |
+| `POST /auth/reset-password-request` | `email` | `200 { "success": "..." }`, whether or not the email has an account. Sends an email linking to `<FRONTEND_URL>/reset-password?key=<key>`. |
+| `POST /auth/reset-password` | `key`, `password` | `200 { "success": "..." }` |
+| `POST /auth/change-password` | `password` (current), `new_password` | `200 { "success": "..." }` (authenticated) |
+
+Passwords need at least 8 characters.
+
+## Account
+
+### `GET /me` (authenticated)
+
+```json
+{ "account": { "id": "uuid", "name": "Ana", "email": "ana@example.com", "telegram": "ana", "skills": ["code", "art"], "admin": false } }
+```
+
+### `PATCH /me` (authenticated)
+
+Body: `{ "account": { "name": "...", "telegram": "...", "skills": ["code"] } }`. Every key is optional. `skills` replaces the whole list. Returns the account like `GET /me`.
+
+## Skills
+
+### `GET /skills`
+
+```json
+{ "skills": [{ "code": "art", "name": "Arte" }, { "code": "audio", "name": "Áudio" }, { "code": "code", "name": "Programação" }, { "code": "game_design", "name": "Game design" }, { "code": "writing", "name": "Escrita" }] }
+```
+
+## Teams
+
+A team has one owner (the account that created it, `kind: "admin"`) and members (`kind: "member"`). When `approve_new_members` is `true`, people who join wait in `pending_members` until the owner approves them; otherwise they join approved.
+
+### Team summary
+
+```json
+{
+  "id": "uuid",
+  "name": "Pixel Pirates",
+  "description": "...",
+  "approve_new_members": true,
+  "skills": ["code", "audio"],
+  "members_count": 3,
+  "owner": { "id": "uuid", "name": "Ana" },
+  "created_at": "2026-12-21T12:00:00Z"
+}
+```
+
+`skills` are the skills the team is looking for. `members_count` counts approved members, the owner included.
+
+### `GET /teams`
+
+`{ "teams": [TeamSummary] }`, newest first.
+
+### `GET /teams/:id`
+
+Authentication is optional.
+
+```json
+{
+  "team": {
+    "...every TeamSummary key": "...",
+    "members": [{ "id": "membership uuid", "kind": "admin", "approved": true, "account": { "id": "uuid", "name": "Ana" } }],
+    "pending_members": [],
+    "membership": { "id": "uuid", "kind": "member", "approved": false }
+  }
+}
+```
+
+- `members`: approved memberships, owner first.
+- `pending_members`: present only when the current account owns the team.
+- `membership`: the current account's membership, or `null` (also `null` when not logged in).
+
+### `POST /teams` (authenticated)
+
+Body: `{ "team": { "name": "...", "description": "...", "approve_new_members": true, "skills": ["code"] } }`. Returns `201 { "team": TeamDetail }`; the creator is the owner.
+
+### `PATCH /teams/:id` (owner)
+
+Same body as create, every key optional. `skills` replaces the whole list. Returns `200 { "team": TeamDetail }`.
+
+### `DELETE /teams/:id` (owner)
+
+`204`.
+
+## Memberships
+
+### `POST /teams/:team_id/memberships` (authenticated)
+
+Joins the team. Returns `201 { "membership": { "id", "kind", "approved" } }`; `approved` is `false` when the team approves new members. Returns `422` when the account is already in the team (approved or pending).
+
+### `DELETE /teams/:team_id/memberships/:id` (authenticated)
+
+The owner removes anyone but themselves; a member removes only their own membership (leaving the team or cancelling a pending request). Returns `204`. Returns `403` otherwise, including when the owner tries to remove their own membership (they delete the team instead).
+
+### `POST /teams/:team_id/memberships/:membership_id/approval` (owner)
+
+Approves a pending membership. Returns `200 { "membership": {...} }`, or `422` when it's already approved.
+
+## Admin only
+
+Accounts with `admin: true` can call these. Make an account admin with `bin/rails accounts:make_admin[email]`.
+
+- `PATCH /groups/:name`, body `{ "group": { "member_count": 330 } }`: updates a community group's member count (`telegram`). Returns `{ "group": { "name", "member_count", "updated_at" } }`.
+- `POST /companies`, body `{ "company": { "name", "email", "facebook", "twitter", "url", "logo" } }`: only `name` is required. Returns `201 { "company": {...} }`.

@@ -1,0 +1,3 @@
+pt-BR:
+  rack_attack:
+    throttled: Muitas tentativas. Espere um minuto e tente de novo.

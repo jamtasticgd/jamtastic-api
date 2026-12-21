@@ -7,6 +7,12 @@ app = "jamtastic-api"
 primary_region = "gru"
 console_command = "/rails/bin/rails console"
 
+[deploy]
+  release_command = "./bin/rails db:migrate"
+
+[env]
+  SOLID_QUEUE_IN_PUMA = "true"
+
 [http_service]
   internal_port = 3000
   force_https = true

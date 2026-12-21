@@ -1,6 +1,7 @@
-class KnownSkill < ApplicationRecord
-  belongs_to :user
-  belongs_to :skill
+# frozen_string_literal: true
 
-  delegate :code, to: :skill, prefix: true
+class KnownSkill < ApplicationRecord
+  belongs_to :account
+
+  validates :skill, inclusion: { in: ->(_) { Skill.ids } }
 end

@@ -1,37 +1,30 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Team do
-  describe '#owner' do
-    it 'returns the user of the owner of the team' do
-      user = create(:user)
-      team = create(:team)
-      create(:team_member, :admin, team:, user:)
+  let_it_be(:owner) { create(:account) }
+  let_it_be(:team) { create(:team, :with_owner, owner:) }
 
-      team_owner_user = team.owner
+  describe ".by_owner" do
+    context "when the account owns a team and is a member of another" do
+      before { create(:team_member, team: create(:team, :with_owner), account: owner) }
 
-      expect(team_owner_user).to eq(user)
+      it "returns only the owned team" do
+        expect(described_class.by_owner(owner)).to eq([team])
+      end
     end
   end
 
-  describe '#owner?' do
-    context 'when the user is the owner of the team' do
-      it 'returns true' do
-        user = create(:user)
-        team = create(:team)
-        create(:team_member, :admin, team:, user:)
-
-        expect(team.owner?(user)).to be(true)
+  describe "#members_count" do
+    context "when there are approved and pending members" do
+      before do
+        create(:team_member, team:, account: create(:account))
+        create(:team_member, :pending, team:, account: create(:account))
       end
-    end
 
-    context 'when the user is not the owner of the team' do
-      it 'returns false' do
-        user = create(:user)
-        team = create(:team, :with_admin)
-
-        expect(team.owner?(user)).to be(false)
+      it "counts the approved ones" do
+        expect(team.reload.members_count).to eq(2)
       end
     end
   end

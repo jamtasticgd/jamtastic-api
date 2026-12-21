@@ -1,0 +1,10 @@
+pt-BR:
+  rodauth_mailer:
+    reset_password:
+      body: 'Recebemos um pedido para redefinir a senha da sua conta na Jamtastic. Abra o link abaixo para criar uma senha nova:'
+      greeting: Olá, %{name}!
+      ignore: Se não foi você, ignore este e-mail; sua senha continua a mesma.
+    verify_account:
+      body: 'Falta pouco para sua conta na Jamtastic ficar pronta. Abra o link abaixo para confirmar seu e-mail:'
+      greeting: Olá, %{name}!
+      ignore: Se você não criou uma conta, ignore este e-mail.
