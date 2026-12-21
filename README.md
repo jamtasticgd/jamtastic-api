@@ -1,35 +1,47 @@
-[![Tests](https://github.com/jamtasticgd/jamtastic-api/actions/workflows/test.yml/badge.svg)](https://github.com/jamtasticgd/jamtastic-api/actions/workflows/test.yml)
+[![CI](https://github.com/jamtasticgd/jamtastic-api/actions/workflows/ci.yml/badge.svg)](https://github.com/jamtasticgd/jamtastic-api/actions/workflows/ci.yml)
 [![Maintainability](https://qlty.sh/gh/jamtasticgd/projects/jamtastic-api/maintainability.svg)](https://qlty.sh/gh/jamtasticgd/projects/jamtastic-api)
 [![Code Coverage](https://qlty.sh/gh/jamtasticgd/projects/jamtastic-api/coverage.svg)](https://qlty.sh/gh/jamtasticgd/projects/jamtastic-api)
 
 # Jamtastic API
-This project contains all API related code for jamtastic.org tools and website.
 
-The complete endpoint documentation can be found [here](https://documenter.getpostman.com/view/2140691/2s93sW8vcf).
+The JSON API behind [jamtastic.org](https://jamtastic.org): accounts, skills, and teams for game jams. The frontend lives in [jamtasticgd/jamtastic](https://github.com/jamtasticgd/jamtastic).
+
+The endpoints are documented in [docs/api.md](docs/api.md).
+
+## Stack
+
+- Ruby 4.0, Rails 8.1 (API only), PostgreSQL 17
+- Rodauth for authentication (JWT access tokens + refresh tokens)
+- Pundit, Interactor actions, Blueprinter serializers
+- Solid Queue, Solid Cache and Solid Cable, all in the primary database
 
 ## Setup
-This project is currently using
-- Ruby 4.0
-- Rails 7.2
-- Postgres 17
-
-To make the project setup, first clone the project
 
 ```zsh
 git clone https://github.com/jamtasticgd/jamtastic-api.git
-```
-
-And then use run the application `setup`
-
-```zsh
+cd jamtastic-api
 bin/setup
 ```
 
-**Important** If the setup fails make sure to properly configure the `.env` file.
-
-## Running the tests
-To run the test suite, run the command
+`bin/setup` copies `.env.example` to `.env`; adjust the database settings there if yours differ. Then start the server:
 
 ```zsh
-bundle exec rspec
+bin/rails server
 ```
+
+Emails sent in development open at http://localhost:3000/letter_opener.
+
+## Checks
+
+```zsh
+bundle exec parallel_rspec
+bundle exec rubocop
+bundle exec brakeman
+bundle exec bundler-audit
+```
+
+## Deploy
+
+The app runs on Fly.io (`fly.toml`, `Dockerfile`). The Solid Queue worker runs inside Puma (`SOLID_QUEUE_IN_PUMA`). It needs these secrets besides the database ones: `SECRET_KEY_BASE`, `FRONTEND_URL`, `CORS_ORIGINS`, `APP_HOST`, `EMAIL_*`, `SENTRY_DSN` and `NEW_RELIC_LICENSE_KEY`.
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
