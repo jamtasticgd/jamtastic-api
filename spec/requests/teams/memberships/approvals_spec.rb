@@ -30,6 +30,19 @@ RSpec.describe "Membership approvals" do
       end
     end
 
+    context "when the team's jam has ended" do
+      before { team.event.update!(starts_at: 10.days.ago, ends_at: 7.days.ago) }
+
+      it "returns the error" do
+        headers = login_as(owner)
+
+        post "/teams/#{team.id}/memberships/#{membership.id}/approval", headers: headers
+
+        expect(response.parsed_body["errors"])
+          .to eq([{ "field" => nil, "message" => "Esta jam já terminou e não aceita novos membros." }])
+      end
+    end
+
     context "when the account doesn't own the team" do
       it "returns forbidden" do
         headers = login_as(membership.account)

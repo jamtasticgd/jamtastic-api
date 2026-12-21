@@ -37,8 +37,8 @@ RSpec.describe "Account teams" do
       it "includes each team's event" do
         get "/me/teams", headers: login_as(account)
 
-        expect(response.parsed_body["teams"].pluck("event").uniq).to eq([{ "id" => event.id,
-                                                                           "name" => "Jam de Verão" }])
+        expect(response.parsed_body["teams"].pluck("event").uniq)
+          .to eq([event.as_json(only: ["id", "name", "starts_at", "ends_at"])])
       end
     end
 

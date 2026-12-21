@@ -39,5 +39,15 @@ RSpec.describe TeamMembers::Join do
           .to eq("Este time está fechado e não aceita novos membros.")
       end
     end
+
+    context "when the team's jam has ended" do
+      it "fails without creating a membership" do
+        team = create(:team, event: create(:event, :past))
+        result = described_class.call(team:, account:)
+
+        expect([result.error, team.team_members.count])
+          .to eq(["Esta jam já terminou e não aceita novos membros.", 0])
+      end
+    end
   end
 end

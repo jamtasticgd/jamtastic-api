@@ -51,7 +51,8 @@ RSpec.describe "Teams" do
       it "includes the event" do
         get "/teams/#{team.id}", headers: json_headers
 
-        expect(response.parsed_body.dig("team", "event")).to eq("id" => event.id, "name" => "Jam de Verão")
+        expect(response.parsed_body.dig("team", "event"))
+          .to eq(event.as_json(only: ["id", "name", "starts_at", "ends_at"]))
       end
     end
 
@@ -104,7 +105,7 @@ RSpec.describe "Teams" do
 
         expect(response.parsed_body["team"])
           .to include("name" => "Pixel", "skills" => ["code"],
-                      "event" => { "id" => event.id, "name" => "Jam de Verão" },
+                      "event" => event.as_json(only: ["id", "name", "starts_at", "ends_at"]),
                       "owner" => { "id" => account.id, "name" => account.name })
       end
     end
