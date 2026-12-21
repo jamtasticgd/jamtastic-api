@@ -77,7 +77,7 @@ An event is a game jam. Teams are made per event: every team belongs to exactly 
 }
 ```
 
-`description` and `theme` can be `null` (the theme is usually revealed when the jam starts). A team's `event` is the short form `{ "id", "name" }`.
+`description` and `theme` can be `null` (the theme is usually revealed when the jam starts). A team's `event` is the short form `{ "id", "name", "starts_at", "ends_at" }`.
 
 ### `GET /events`
 
