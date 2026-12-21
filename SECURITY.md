@@ -15,7 +15,7 @@ What the Jamtastic API protects, what it trusts, and what is out of scope. Read 
 - Accounts made before Rodauth that never confirmed their email got a fresh verification key in the migration, so `verify-account-resend` sends them a new link.
 - An account can't log in until it verifies its email. Verification and password reset links point at the frontend (`FRONTEND_URL`), which posts the key back.
 - A password reset request answers the same whether the email has an account or not, so the endpoint doesn't reveal who has one.
-- Rack::Attack throttles the login, signup, reset and resend endpoints per IP and per email (`config/initializers/rack_attack.rb`). Its counters live in each process's memory.
+- Rack::Attack throttles the login, signup, reset and resend endpoints per IP and per email (`config/initializers/rack_attack.rb`). In production its counters live in `Rails.cache` (Solid Cache, in the database), so they survive restarts.
 - CORS only allows the origins in `CORS_ORIGINS`.
 
 ## What we don't trust
