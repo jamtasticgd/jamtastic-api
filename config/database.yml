@@ -2,19 +2,22 @@ default: &default
   adapter: postgresql
   encoding: unicode
   username: <%= ENV["POSTGRES_USER"] %>
-  database: <%= ENV["POSTGRES_DEV_NAME"] %>
   password: <%= ENV["POSTGRES_PASSWORD"] %>
   host: <%= ENV["POSTGRES_HOST"] %>
-  pool: <%= ENV["DATABASE_POOL"] %>
   port: <%= ENV["POSTGRES_PORT"] %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 5).to_i + 2 %>
 
 development:
   <<: *default
+  database: <%= ENV.fetch("POSTGRES_DEV_NAME", "jamtastic_development") %>
 
 test:
   <<: *default
-  database: <%= ENV["POSTGRES_TEST_NAME"] %>
+  database: <%= ENV.fetch("POSTGRES_TEST_NAME", "jamtastic_test") %><%= ENV["TEST_ENV_NUMBER"] %>
 
-production:
+production: &production
   <<: *default
   database: <%= ENV["POSTGRES_PROD_NAME"] %>
+
+staging:
+  <<: *production

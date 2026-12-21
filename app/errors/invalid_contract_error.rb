@@ -1,2 +1,0 @@
-class InvalidContractError < StandardError
-end

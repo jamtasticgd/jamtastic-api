@@ -1,34 +1,32 @@
-require_relative 'boot'
+# frozen_string_literal: true
 
-require 'rails/all'
+require_relative "boot"
 
-# Require the gems listed in Gemfile, including any gems
-# you've limited to :test, :development, or :production.
+require "rails"
+require "active_model/railtie"
+require "active_job/railtie"
+require "active_record/railtie"
+require "action_controller/railtie"
+require "action_mailer/railtie"
+require "action_cable/engine"
+
 Bundler.require(*Rails.groups)
 
 module Jamtastic
   class Application < Rails::Application
-    # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
-    config.i18n.load_path += Dir[Rails.root.join('config', 'locales', '**/*.{rb,yml}').to_s]
-    config.i18n.default_locale = 'pt-BR'
-    config.i18n.locale = 'pt-BR'
 
-    config.session_store :cookie_store, key: '_interslice_session'
-    config.middleware.use ActionDispatch::Cookies
-    config.middleware.use config.session_store, config.session_options
+    config.autoload_lib(ignore: ["assets", "rubocop", "tasks"])
 
-    # Configuration for the application, engines, and railties goes here.
-    #
-    # These settings can be overridden in specific environments using the files
-    # in config/environments, which are processed later.
-    #
-    # config.time_zone = "Central Time (US & Canada)"
-    # config.eager_load_paths << Rails.root.join("extras")
+    config.i18n.available_locales = [:"pt-BR"]
+    config.i18n.default_locale = :"pt-BR"
+    config.i18n.load_path += Rails.root.glob("config/locales/**/*.yml")
 
-    # Only loads a smaller set of middleware suitable for API only apps.
-    # Middleware like session, flash, cookies can be added back manually.
-    # Skip views, helpers and assets when generating a new resource.
+    config.active_job.queue_adapter = :solid_queue
+
     config.api_only = true
+
+    config.x.frontend_url = ENV.fetch("FRONTEND_URL", "http://localhost:5173")
+    config.x.email_from = ENV.fetch("EMAIL_FROM", "noreply@jamtastic.org")
   end
 end
