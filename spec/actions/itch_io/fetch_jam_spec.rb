@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe Events::FetchItchJam do
+RSpec.describe ItchIO::FetchJam do
   describe ".call" do
     context "when the link isn't an itch.io jam" do
       it "fails with a message" do
@@ -27,7 +27,7 @@ RSpec.describe Events::FetchItchJam do
       end
 
       it "returns the jam" do
-        expect(described_class.call(url: "https://itch.io/jam/jam-and-friends/entries").itch_jam)
+        expect(described_class.call(url: "https://itch.io/jam/jam-and-friends/entries").jam)
           .to have_attributes(url: "https://itch.io/jam/jam-and-friends", name: "Jam & Friends 2027")
       end
     end

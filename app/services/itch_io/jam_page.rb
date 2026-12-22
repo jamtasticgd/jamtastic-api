@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module ItchIo
+module ItchIO
   class JamPage
     HOSTS = ["itch.io", "www.itch.io"].freeze
     JAM_PATH = %r{\A/jam/([a-z0-9_-]+)(?:/|\z)}i
@@ -36,7 +36,7 @@ module ItchIo
       body = fetch
       data = body && jam_data(body)
 
-      ItchJam.new(url:, name: body && title(body), starts_at: time(data, "start_date"), ends_at: time(data, "end_date"))
+      Jam.new(url:, name: body && title(body), starts_at: time(data, "start_date"), ends_at: time(data, "end_date"))
     end
 
     private

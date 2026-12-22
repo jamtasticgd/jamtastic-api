@@ -7,23 +7,23 @@
 #   @return [String] a link to the jam on itch.io, such as `https://itch.io/jam/gmtk-jam-2026`
 #
 # @example
-#   result = Events::FetchItchJam.call(url: "https://itch.io/jam/gmtk-jam-2026/entries")
+#   result = ItchIO::FetchJam.call(url: "https://itch.io/jam/gmtk-jam-2026/entries")
 #   result.success? #=> true
-#   result.itch_jam.url #=> "https://itch.io/jam/gmtk-jam-2026"
-module Events
-  class FetchItchJam
+#   result.jam.url #=> "https://itch.io/jam/gmtk-jam-2026"
+module ItchIO
+  class FetchJam
     include ApplicationInteractor
 
     attributes :url
 
     def call
-      canonical_url = ItchIo::JamPage.canonical_url(url)
-      fail!(error: t(".not_an_itch_jam")) unless canonical_url
+      canonical_url = ItchIO::JamPage.canonical_url(url)
+      fail!(error: t(".not_a_jam")) unless canonical_url
 
-      itch_jam = ItchIo::JamPage.new(canonical_url).call
-      fail!(error: t(".unreadable")) unless itch_jam.found?
+      jam = ItchIO::JamPage.new(canonical_url).call
+      fail!(error: t(".unreadable")) unless jam.found?
 
-      success(itch_jam:)
+      success(jam:)
     end
   end
 end

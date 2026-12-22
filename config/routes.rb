@@ -13,10 +13,10 @@ Rails.application.routes.draw do
     end
   end
   resources :events, only: [:index, :show, :create, :update, :destroy] do
-    collection do
-      resource :itch_jam, only: [:show], module: :events
-    end
     resources :teams, only: [:index, :create], module: :events
+  end
+  namespace :itch_io do
+    resource :jam, only: [:show]
   end
   resources :groups, only: [:update], param: :name
   resources :companies, only: [:create]

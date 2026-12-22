@@ -23,7 +23,7 @@ What the Jamtastic API protects, what it trusts, and what is out of scope. Read 
 
 - **Every visitor and every account.** Anyone can create an account, so a login protects nothing on its own: every controller action authorizes with Pundit (`verify_authorized`) and loads records through `policy_scope`.
 - **Request bodies.** Controllers read params with `params.expect`; skill codes are checked against the `Skill` dictionary.
-- **itch.io pages.** `GET /events/itch_jam` is the only place the API makes a request on a user's behalf. Only admins can call it. The service (`ItchIo::JamPage`) never requests the URL it was given: it takes the jam's slug from a link on `itch.io` and builds `https://itch.io/jam/<slug>` itself, so it can't be pointed at another host or an internal address. It follows no redirects, gives up when connecting or a read takes over 5 seconds, or when the body takes over 10 seconds or 2 MB. It keeps only the page's title and the jam's dates, and the admin reviews them before anything is saved.
+- **itch.io pages.** `GET /itch_io/jam` is the only place the API makes a request on a user's behalf. Only admins can call it. The service (`ItchIO::JamPage`) never requests the URL it was given: it takes the jam's slug from a link on `itch.io` and builds `https://itch.io/jam/<slug>` itself, so it can't be pointed at another host or an internal address. It follows no redirects, gives up when connecting or a read takes over 5 seconds, or when the body takes over 10 seconds or 2 MB. It keeps only the page's title and the jam's dates, and the admin reviews them before anything is saved.
 
 ## Who we trust
 

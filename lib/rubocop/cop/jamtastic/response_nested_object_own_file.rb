@@ -9,6 +9,8 @@ module RuboCop
       # under it and lives in its own file, in a folder named after the response, so
       # `PoolTable::Row` is in app/responses/pool_table/row.rb. A constant defined inside a
       # `Data.define` block is flagged too: it lands on the top level, not under the response.
+      # Names are compared by their file path, so an acronym namespace such as `ItchIO` matches
+      # app/responses/itch_io/.
       #
       # @example
       #   # bad (app/responses/pool_table.rb)
@@ -46,7 +48,8 @@ module RuboCop
         private
 
         def check(node, name)
-          return if file_constant.nil? || name == file_constant || file_constant.start_with?("#{name}::")
+          path = name.underscore
+          return if file_path.nil? || path == file_path || file_path.start_with?("#{path}/")
 
           add_offense(node, message: MSG % { name:, path: "#{ROOT}#{name.underscore}.rb" })
         end
@@ -62,11 +65,10 @@ module RuboCop
           [node.namespace&.const_name, node.name].compact.join("::")
         end
 
-        def file_constant
-          return @file_constant if defined?(@file_constant)
+        def file_path
+          return @file_path if defined?(@file_path)
 
-          relative = processed_source.file_path.to_s[FILE_PATTERN, 1]
-          @file_constant = relative&.camelize
+          @file_path = processed_source.file_path.to_s[FILE_PATTERN, 1]
         end
       end
     end

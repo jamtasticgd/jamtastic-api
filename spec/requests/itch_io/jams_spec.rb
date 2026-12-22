@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe "Events::ItchJams" do
+RSpec.describe "ItchIO::Jams" do
   let_it_be(:admin) { create(:account, :admin) }
 
   before do
@@ -10,12 +10,12 @@ RSpec.describe "Events::ItchJams" do
       .to_return(body: file_fixture("itch_io/jam.html").read)
   end
 
-  describe "GET /events/itch_jam" do
+  describe "GET /itch_io/jam" do
     context "when an admin asks for a jam" do
       it "returns its link, name and dates" do
-        get "/events/itch_jam", params: { url: "https://itch.io/jam/jam-and-friends" }, headers: login_as(admin)
+        get "/itch_io/jam", params: { url: "https://itch.io/jam/jam-and-friends" }, headers: login_as(admin)
 
-        expect(response.parsed_body["itch_jam"]).to eq(
+        expect(response.parsed_body["jam"]).to eq(
           "url" => "https://itch.io/jam/jam-and-friends", "name" => "Jam & Friends 2027",
           "starts_at" => "2026-12-31T23:00:00.000Z", "ends_at" => "2027-12-31T22:59:59.000Z"
         )
@@ -23,14 +23,14 @@ RSpec.describe "Events::ItchJams" do
 
       it "creates no event" do
         expect {
-          get "/events/itch_jam", params: { url: "https://itch.io/jam/jam-and-friends" }, headers: login_as(admin)
+          get "/itch_io/jam", params: { url: "https://itch.io/jam/jam-and-friends" }, headers: login_as(admin)
         }.not_to change(Event, :count)
       end
     end
 
     context "when the link isn't an itch.io jam" do
       it "returns the error" do
-        get "/events/itch_jam", params: { url: "https://example.com" }, headers: login_as(admin)
+        get "/itch_io/jam", params: { url: "https://example.com" }, headers: login_as(admin)
 
         expect([response.status, response.parsed_body["errors"].first["message"]])
           .to eq([422, "Este não é o link de uma jam do itch.io."])
@@ -39,7 +39,7 @@ RSpec.describe "Events::ItchJams" do
 
     context "when the link is missing" do
       it "returns an error on url" do
-        get "/events/itch_jam", headers: login_as(admin)
+        get "/itch_io/jam", headers: login_as(admin)
 
         expect(response.parsed_body["errors"].pluck("field")).to eq(["url"])
       end
@@ -47,8 +47,8 @@ RSpec.describe "Events::ItchJams" do
 
     context "when an account that isn't admin asks" do
       before do
-        get "/events/itch_jam", params: { url: "https://itch.io/jam/jam-and-friends" },
-                                headers: login_as(create(:account))
+        get "/itch_io/jam", params: { url: "https://itch.io/jam/jam-and-friends" },
+                            headers: login_as(create(:account))
       end
 
       it "returns forbidden" do
@@ -62,7 +62,7 @@ RSpec.describe "Events::ItchJams" do
 
     context "when not logged in" do
       it "returns unauthorized" do
-        get "/events/itch_jam", params: { url: "https://itch.io/jam/jam-and-friends" }, headers: json_headers
+        get "/itch_io/jam", params: { url: "https://itch.io/jam/jam-and-friends" }, headers: json_headers
 
         expect(response).to have_http_status(:unauthorized)
       end

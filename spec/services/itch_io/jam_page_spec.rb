@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe ItchIo::JamPage do
+RSpec.describe ItchIO::JamPage do
   let(:url) { "https://itch.io/jam/jam-and-friends" }
   let(:page) { file_fixture("itch_io/jam.html").read }
 

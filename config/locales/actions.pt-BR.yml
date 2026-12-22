@@ -3,8 +3,9 @@ pt-BR:
     events:
       destroy:
         has_teams: Esta jam tem times e não pode ser excluída.
-      fetch_itch_jam:
-        not_an_itch_jam: Este não é o link de uma jam do itch.io.
+    itch_io:
+      fetch_jam:
+        not_a_jam: Este não é o link de uma jam do itch.io.
         unreadable: Não foi possível ler esta jam no itch.io. Confira o link ou preencha os dados à mão.
     teams:
       create:
