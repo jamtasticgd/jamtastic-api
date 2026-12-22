@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_140100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -68,6 +68,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_140100) do
     t.integer "teams_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "itch_url"
+    t.index ["itch_url"], name: "index_events_on_itch_url", unique: true
     t.index ["starts_at"], name: "index_events_on_starts_at"
   end
 

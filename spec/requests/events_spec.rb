@@ -42,7 +42,7 @@ RSpec.describe "Events" do
         get "/events/#{event.id}", headers: json_headers
 
         expect(response.parsed_body["event"].keys)
-          .to contain_exactly("id", "name", "description", "theme", "starts_at", "ends_at", "teams_count")
+          .to contain_exactly("id", "name", "description", "theme", "starts_at", "ends_at", "itch_url", "teams_count")
       end
     end
 
@@ -65,6 +65,27 @@ RSpec.describe "Events" do
         post "/events", params: params.to_json, headers: login_as(admin)
 
         expect(response.parsed_body["event"]).to include("name" => "Jam", "theme" => "Mar", "teams_count" => 0)
+      end
+    end
+
+    context "when it comes from an itch.io jam" do
+      it "keeps the jam's link" do
+        params[:event][:itch_url] = "https://itch.io/jam/jam-and-friends/entries"
+
+        post "/events", params: params.to_json, headers: login_as(admin)
+
+        expect(response.parsed_body["event"]).to include("itch_url" => "https://itch.io/jam/jam-and-friends")
+      end
+    end
+
+    context "when the itch.io link isn't a jam" do
+      it "explains it in Portuguese" do
+        params[:event][:itch_url] = "https://example.com/jam/x"
+
+        post "/events", params: params.to_json, headers: login_as(admin)
+
+        expect(response.parsed_body["errors"].first)
+          .to eq("field" => "itch_url", "message" => "deve ser o link de uma jam do itch.io")
       end
     end
 

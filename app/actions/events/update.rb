@@ -5,7 +5,7 @@
 # @!attribute [r] event
 #   @return [Event] the event to change
 # @!attribute [r] params
-#   @return [Hash] any of `name`, `description`, `theme`, `starts_at` and `ends_at`
+#   @return [Hash] any of `name`, `description`, `theme`, `starts_at`, `ends_at` and `itch_url`
 #
 # @example
 #   result = Events::Update.call(event:, params: { theme: "Fogo e gelo" })
@@ -21,6 +21,9 @@ module Events
       fail!(record: event) unless event.update(params)
 
       success(event:)
+    rescue ActiveRecord::RecordNotUnique
+      event.errors.add(:itch_url, :taken)
+      fail!(record: event)
     end
   end
 end
