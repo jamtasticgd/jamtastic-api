@@ -59,7 +59,7 @@ class EventsController < ApplicationController
   private
 
   def event_params
-    params.expect(event: [:name, :description, :theme, :starts_at, :ends_at])
+    params.expect(event: [:name, :description, :theme, :starts_at, :ends_at, :itch_io_url])
   end
 
   def render_event(event, status: :ok)

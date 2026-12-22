@@ -73,11 +73,12 @@ An event is a game jam. Teams are made per event: every team belongs to exactly 
   "theme": "Maré alta",
   "starts_at": "2026-12-20T00:00:00Z",
   "ends_at": "2026-12-23T23:59:59Z",
+  "itch_io_url": "https://itch.io/jam/jam-de-verao",
   "teams_count": 4
 }
 ```
 
-`description` and `theme` can be `null` (the theme is usually revealed when the jam starts). A team's `event` is the short form `{ "id", "name", "starts_at", "ends_at" }`.
+`description` and `theme` can be `null` (the theme is usually revealed when the jam starts). `itch_io_url` is the jam's page on itch.io, or `null` when the jam isn't there; link to it so people can submit their games. A team's `event` is the short form `{ "id", "name", "starts_at", "ends_at" }`.
 
 ### `GET /events`
 
@@ -175,6 +176,7 @@ Accounts with `admin: true` can call these. Make an account admin with `bin/rail
 
 - `PATCH /groups/:name`, body `{ "group": { "member_count": 330 } }`: updates a community group's member count (`telegram`). Returns `{ "group": { "name", "member_count", "updated_at" } }`.
 - `POST /companies`, body `{ "company": { "name", "email", "facebook", "twitter", "url", "logo" } }`: only `name` is required. Returns `201 { "company": {...} }`.
-- `POST /events`, body `{ "event": { "name", "description", "theme", "starts_at", "ends_at" } }`: `name`, `starts_at` and `ends_at` are required and `ends_at` must be after `starts_at`. Returns `201 { "event": Event }`.
+- `GET /itch_io/jam?url=https://itch.io/jam/...`: reads a jam's name and dates from its itch.io page so the admin can review them before creating the event. Saves nothing. Returns `{ "jam": { "url", "name", "starts_at", "ends_at" } }`, where `url` is the jam's own link (a link to a page inside the jam, such as its entries, works too) and the dates are when submissions open and close. Returns `422` when the link isn't an itch.io jam (`"Este não é o link de uma jam do itch.io."`) or the page can't be read (the jam doesn't exist, or itch.io is down or changed its page); the admin can then fill the form by hand.
+- `POST /events`, body `{ "event": { "name", "description", "theme", "starts_at", "ends_at", "itch_io_url" } }`: `name`, `starts_at` and `ends_at` are required and `ends_at` must be after `starts_at`. `itch_io_url` is optional, must be an itch.io jam link and is stored as the jam's own link; two events can't have the same one. `null` or an empty string removes it. Returns `201 { "event": Event }`.
 - `PATCH /events/:id`, same body, every key optional. Returns `200 { "event": Event }`.
 - `DELETE /events/:id`: `204`. Returns `422` while the event has teams (they aren't deleted along with it).

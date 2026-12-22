@@ -11,6 +11,35 @@ RSpec.describe Event do
         expect(build(:event, starts_at: time, ends_at: time)).to be_invalid
       end
     end
+
+    context "when its itch.io link isn't a jam" do
+      it "is invalid" do
+        expect(build(:event, itch_io_url: "https://itch.io/games")).to be_invalid
+      end
+    end
+
+    context "when another event has the same itch.io jam" do
+      it "is invalid" do
+        create(:event, itch_io_url: "https://itch.io/jam/jam-and-friends")
+
+        expect(build(:event, itch_io_url: "https://itch.io/jam/jam-and-friends/entries")).to be_invalid
+      end
+    end
+  end
+
+  describe "#itch_io_url" do
+    context "when it links to a page inside a jam" do
+      it "keeps the jam's own link" do
+        expect(build(:event, itch_io_url: "https://itch.io/jam/Jam-And-Friends/rate/1").itch_io_url)
+          .to eq("https://itch.io/jam/jam-and-friends")
+      end
+    end
+
+    context "when it's blank" do
+      it "is nil" do
+        expect(build(:event, itch_io_url: " ").itch_io_url).to be_nil
+      end
+    end
   end
 
   describe "#ended?" do

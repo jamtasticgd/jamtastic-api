@@ -10,6 +10,7 @@ gem "blueprinter", "~> 1.3"
 gem "bootsnap", require: false
 gem "interactor"
 gem "jwt", require: false
+gem "nokogiri"
 gem "pg", "~> 1.7"
 gem "puma", "~> 8.1"
 gem "pundit", "~> 2.3"
@@ -45,4 +46,5 @@ end
 group :test do
   gem "simplecov", require: false
   gem "test-prof"
+  gem "webmock"
 end

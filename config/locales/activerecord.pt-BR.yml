@@ -25,6 +25,8 @@ pt-BR:
           attributes:
             ends_at:
               after_starts_at: deve ser depois do início
+            itch_io_url:
+              not_an_itch_io_jam: deve ser o link de uma jam do itch.io
     attributes:
       account:
         email: E-mail
@@ -40,6 +42,7 @@ pt-BR:
       event:
         description: Descrição
         ends_at: Fim
+        itch_io_url: Link no itch.io
         name: Nome
         starts_at: Início
         theme: Tema
