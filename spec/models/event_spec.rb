@@ -42,6 +42,66 @@ RSpec.describe Event do
     end
   end
 
+  describe "#slug" do
+    context "when it's created" do
+      it "is made from the name" do
+        expect(create(:event, name: "Jam de Verão 2026!").slug).to eq("jam-de-verao-2026")
+      end
+    end
+
+    context "when other events have the same name" do
+      before_all { create_list(:event, 2, name: "Jam") }
+
+      it "gets the next number" do
+        expect(create(:event, name: "Jam").slug).to eq("jam-3")
+      end
+    end
+
+    context "when the name has no letters or numbers" do
+      it "falls back to the kind of record" do
+        expect(create(:event, name: "🎮").slug).to eq("event")
+      end
+    end
+
+    context "when the name is long" do
+      it "is cut" do
+        expect(create(:event, name: "a" * 200).slug).to eq("a" * 80)
+      end
+    end
+
+    context "when the name is a page of the frontend" do
+      it "gets a number" do
+        expect(create(:event, name: "New").slug).to eq("new-2")
+      end
+    end
+
+    context "when it's renamed" do
+      it "stays the same" do
+        event = create(:event, name: "Jam")
+
+        expect { event.update!(name: "Outra") }.not_to(change { event.reload.slug })
+      end
+    end
+  end
+
+  describe ".by_slug_or_id" do
+    let_it_be(:event) { create(:event, name: "Jam") }
+
+    before_all { create(:event, name: "Outra") }
+
+    context "when given a slug" do
+      it "finds the event" do
+        expect(described_class.by_slug_or_id("jam")).to eq([event])
+      end
+    end
+
+    context "when given an id" do
+      it "finds the event" do
+        expect(described_class.by_slug_or_id(event.id)).to eq([event])
+      end
+    end
+  end
+
   describe "#ended?" do
     context "when it ended" do
       it "is true" do

@@ -12,8 +12,12 @@ Rails.application.routes.draw do
       resource :approval, only: [:create], module: :memberships
     end
   end
-  resources :events, only: [:index, :show, :create, :update, :destroy] do
-    resources :teams, only: [:index, :create], module: :events
+  resources :events, only: [:index, :show, :create, :update, :destroy], param: :slug do
+    resources :teams, only: [:index, :show, :create, :update, :destroy], param: :slug, module: :events do
+      resources :memberships, only: [:create, :destroy], module: :teams do
+        resource :approval, only: [:create], module: :memberships
+      end
+    end
   end
   namespace :itch_io do
     resource :jam, only: [:show]

@@ -17,12 +17,9 @@ module Events
 
     def call
       event = Event.new(params)
-      fail!(record: event) unless event.save
+      fail!(record: event) unless event.save_with_unique_slug
 
       success(event:)
-    rescue ActiveRecord::RecordNotUnique
-      event.errors.add(:itch_io_url, :taken)
-      fail!(record: event)
     end
   end
 end

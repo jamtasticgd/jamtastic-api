@@ -3,7 +3,7 @@
 class TeamSerializer < Blueprinter::Base
   identifier :id
 
-  fields :name, :description, :approve_new_members, :closed, :skills, :members_count, :created_at
+  fields :slug, :name, :description, :approve_new_members, :closed, :skills, :members_count, :created_at
 
   association :event, blueprint: EventSerializer, view: :reference
   association :owner, blueprint: AccountSerializer

@@ -12,7 +12,7 @@ class EventsController < ApplicationController
   end
 
   def show
-    event = policy_scope(Event).find(params.expect(:id))
+    event = policy_scope(Event).by_slug_or_id(params.expect(:slug)).take!
     authorize event
 
     render_event(event)
@@ -31,7 +31,7 @@ class EventsController < ApplicationController
   end
 
   def update
-    event = policy_scope(Event).find(params.expect(:id))
+    event = policy_scope(Event).by_slug_or_id(params.expect(:slug)).take!
     authorize event
 
     result = Events::Update.call(event:, params: event_params)
@@ -44,7 +44,7 @@ class EventsController < ApplicationController
   end
 
   def destroy
-    event = policy_scope(Event).find(params.expect(:id))
+    event = policy_scope(Event).by_slug_or_id(params.expect(:slug)).take!
     authorize event
 
     result = Events::Destroy.call(event:)

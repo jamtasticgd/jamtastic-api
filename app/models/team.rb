@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Team < ApplicationRecord
+  include Sluggable
+
   belongs_to :event, counter_cache: true
   has_many :needed_skills, dependent: :destroy, autosave: true
   has_many :team_members, dependent: :destroy
@@ -28,5 +30,11 @@ class Team < ApplicationRecord
 
   def members_count
     team_members.count(&:approved?)
+  end
+
+  private
+
+  def slug_scope
+    self.class.by_event(event)
   end
 end
