@@ -49,3 +49,7 @@ The app runs on Fly.io (`fly.toml`, `Dockerfile`) on one shared-cpu-1x machine w
 Give an account admin access (groups, companies and events endpoints) with `fly ssh console -C "bin/rails accounts:make_admin[email]"`.
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Open source under the [MIT License](LICENSE).
