@@ -38,7 +38,7 @@ RSpec.describe "Account teams" do
         get "/me/teams", headers: login_as(account)
 
         expect(response.parsed_body["teams"].pluck("event").uniq)
-          .to eq([event.as_json(only: ["id", "name", "starts_at", "ends_at"])])
+          .to eq([event.as_json(only: ["id", "slug", "name", "starts_at", "ends_at"])])
       end
     end
 

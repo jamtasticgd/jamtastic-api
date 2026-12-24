@@ -28,7 +28,7 @@ module Teams
       Array(params[:skills]).uniq.each { |skill| team.needed_skills.build(skill:) }
       team.team_members.build(account:, kind: :admin, approved: true)
 
-      fail!(record: team) unless team.save
+      fail!(record: team) unless team.save_with_unique_slug
 
       success(team:)
     end

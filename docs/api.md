@@ -49,7 +49,7 @@ Body: `{ "account": { "name": "...", "telegram": "...", "skills": ["code"] } }`.
 
 ### `GET /me/teams` (authenticated)
 
-The teams the account owns, has joined or is waiting to join, newest first: `{ "teams": [TeamSummary + "membership"] }`, where each team also has its `event`, and `membership` is the account's `{ "id", "kind", "approved" }` in that team, as in `GET /teams/:id`. `kind: "admin"` marks the teams it owns; `approved: false` marks a request still waiting for the owner.
+The teams the account owns, has joined or is waiting to join, newest first: `{ "teams": [TeamSummary + "membership"] }`, where each team also has its `event`, and `membership` is the account's `{ "id", "kind", "approved" }` in that team, as in `GET /events/:event_slug/teams/:slug`. `kind: "admin"` marks the teams it owns; `approved: false` marks a request still waiting for the owner.
 
 ## Skills
 
@@ -68,6 +68,7 @@ An event is a game jam. Teams are made per event: every team belongs to exactly 
 ```json
 {
   "id": "uuid",
+  "slug": "jam-de-verao",
   "name": "Jam de Verão",
   "description": "...",
   "theme": "Maré alta",
@@ -78,23 +79,29 @@ An event is a game jam. Teams are made per event: every team belongs to exactly 
 }
 ```
 
-`description` and `theme` can be `null` (the theme is usually revealed when the jam starts). `itch_io_url` is the jam's page on itch.io, or `null` when the jam isn't there; link to it so people can submit their games. A team's `event` is the short form `{ "id", "name", "starts_at", "ends_at" }`.
+`slug` identifies the event in URLs, see [Slugs](#slugs). `description` and `theme` can be `null` (the theme is usually revealed when the jam starts). `itch_io_url` is the jam's page on itch.io, or `null` when the jam isn't there; link to it so people can submit their games. A team's `event` is the short form `{ "id", "slug", "name", "starts_at", "ends_at" }`.
+
+### Slugs
+
+Events and teams have a `slug` made from their name when they're created (`"Jam de Verão"` → `jam-de-verao`). The API makes it; it can't be sent. An event's slug is unique among events and a team's is unique within its event, so a team is found by both: `/events/jam-de-verao/teams/pixel-pirates`. When a slug is taken, the next one gets a number (`pixel-pirates-2`). `new` is never a slug. Renaming an event or a team keeps its slug, so shared links still work.
+
+Wherever a path takes an event's slug (`:slug` in `/events/:slug`, `:event_slug` elsewhere) its `id` works too, for clients that don't use slugs yet.
 
 ### `GET /events`
 
 `{ "events": [Event] }`: running events first (latest start first), then upcoming ones (soonest first), then past ones (latest start first). Public.
 
-### `GET /events/:id`
+### `GET /events/:slug`
 
 `{ "event": Event }`. Public.
 
-### `GET /events/:event_id/teams`
+### `GET /events/:event_slug/teams`
 
 `{ "teams": [TeamSummary] }` for that event: open teams first, then closed ones, each newest first. Public.
 
-### `POST /events/:event_id/teams` (authenticated)
+### `POST /events/:event_slug/teams` (authenticated)
 
-Same body and response as `POST /teams`, without `event_id`. Returns `404` when the event doesn't exist, and `422 { "errors": [{ "field": null, "message": "Esta jam já terminou e não aceita novos times." }] }` when the event has ended. An event that hasn't started yet takes teams.
+Body: `{ "team": { "name": "...", "description": "...", "approve_new_members": true, "closed": false, "skills": ["code"] } }`. `closed` is optional and defaults to `false`. Returns `201 { "team": TeamDetail }`; the creator is the owner. Returns `404` when the event doesn't exist, and `422 { "errors": [{ "field": null, "message": "Esta jam já terminou e não aceita novos times." }] }` when the event has ended. An event that hasn't started yet takes teams.
 
 Admins manage events, see [Admin only](#admin-only).
 
@@ -107,27 +114,28 @@ A team has one owner (the account that created it, `kind: "admin"`) and members 
 ```json
 {
   "id": "uuid",
+  "slug": "pixel-pirates",
   "name": "Pixel Pirates",
   "description": "...",
   "approve_new_members": true,
   "closed": false,
   "skills": ["code", "audio"],
   "members_count": 3,
-  "event": { "id": "uuid", "name": "Jam de Verão", "starts_at": "2026-12-19T12:00:00Z", "ends_at": "2026-12-23T12:00:00Z" },
+  "event": { "id": "uuid", "slug": "jam-de-verao", "name": "Jam de Verão", "starts_at": "2026-12-19T12:00:00Z", "ends_at": "2026-12-23T12:00:00Z" },
   "owner": { "id": "uuid", "name": "Ana" },
   "created_at": "2026-12-21T12:00:00Z"
 }
 ```
 
-`event` is the team's event (game jam), with its dates so a client can tell whether it has ended. `skills` are the skills the team is looking for. A `closed` team takes no new members: its owner closed it, usually because it's full. `members_count` counts approved members, the owner included.
+`slug` is unique within the event: use it with the event's slug, see [Slugs](#slugs). `event` is the team's event (game jam), with its dates so a client can tell whether it has ended. `skills` are the skills the team is looking for. A `closed` team takes no new members: its owner closed it, usually because it's full. `members_count` counts approved members, the owner included.
 
 ### `GET /teams`
 
-`{ "teams": [TeamSummary] }`: the teams of every event (each has its `event`), open ones first, then closed ones, each newest first. To list one jam's teams use `GET /events/:event_id/teams`.
+`{ "teams": [TeamSummary] }`: the teams of every event (each has its `event`), open ones first, then closed ones, each newest first. To list one jam's teams use `GET /events/:event_slug/teams`.
 
-### `GET /teams/:id`
+### `GET /events/:event_slug/teams/:slug`
 
-Authentication is optional.
+Authentication is optional. Returns `404` when the team belongs to another event.
 
 ```json
 {
@@ -144,29 +152,33 @@ Authentication is optional.
 - `pending_members`: present only when the current account owns the team.
 - `membership`: the current account's membership, or `null` (also `null` when not logged in).
 
-### `POST /teams` (authenticated)
+### `PATCH /events/:event_slug/teams/:slug` (owner)
 
-Kept for clients that don't use `/events/:event_id/teams` yet; prefer that one. Body: `{ "team": { "event_id": "uuid", "name": "...", "description": "...", "approve_new_members": true, "closed": false, "skills": ["code"] } }`. `event_id` is required: without it, or with an unknown one, the answer is `422` with an error on `event`; an event that has ended also answers `422`. `closed` is optional and defaults to `false`. Returns `201 { "team": TeamDetail }`; the creator is the owner.
+Same body as create, every key optional. A team never changes event. `skills` replaces the whole list. Returns `200 { "team": TeamDetail }`.
 
-### `PATCH /teams/:id` (owner)
-
-Same body as create, every key optional. `event_id` is ignored: a team never changes event. `skills` replaces the whole list. Returns `200 { "team": TeamDetail }`.
-
-### `DELETE /teams/:id` (owner)
+### `DELETE /events/:event_slug/teams/:slug` (owner)
 
 `204`.
 
+### Without the event
+
+Kept for clients that don't use the routes under `/events/:event_slug` yet; prefer those. They take the team's `id`, never its slug, which another event's team can share. Bodies and responses are the same.
+
+- `GET`, `PATCH` and `DELETE /teams/:id`
+- `POST /teams`, with the event's `id` as `event_id` in `team`: without it, or with an unknown one, the answer is `422` with an error on `event`
+- `POST /teams/:team_id/memberships`, `DELETE /teams/:team_id/memberships/:id` and `POST /teams/:team_id/memberships/:membership_id/approval`
+
 ## Memberships
 
-### `POST /teams/:team_id/memberships` (authenticated)
+### `POST /events/:event_slug/teams/:team_slug/memberships` (authenticated)
 
 Joins the team. Returns `201 { "membership": { "id", "kind", "approved" } }`; `approved` is `false` when the team approves new members. Returns `422` when the account is already in the team (approved or pending), when the team is closed, or when the team's event has ended (`"Esta jam já terminou e não aceita novos membros."`). Closing a team keeps its pending requests: the owner can still approve or reject them. When the event ends, the owner can still reject them but no longer approve them.
 
-### `DELETE /teams/:team_id/memberships/:id` (authenticated)
+### `DELETE /events/:event_slug/teams/:team_slug/memberships/:id` (authenticated)
 
 The owner removes anyone but themselves; a member removes only their own membership (leaving the team or cancelling a pending request). Returns `204`. Returns `403` otherwise, including when the owner tries to remove their own membership (they delete the team instead).
 
-### `POST /teams/:team_id/memberships/:membership_id/approval` (owner)
+### `POST /events/:event_slug/teams/:team_slug/memberships/:membership_id/approval` (owner)
 
 Approves a pending membership. Returns `200 { "membership": {...} }`, or `422` when it's already approved or when the team's event has ended.
 
@@ -178,5 +190,5 @@ Accounts with `admin: true` can call these. Make an account admin with `bin/rail
 - `POST /companies`, body `{ "company": { "name", "email", "facebook", "twitter", "url", "logo" } }`: only `name` is required. Returns `201 { "company": {...} }`.
 - `GET /itch_io/jam?url=https://itch.io/jam/...`: reads a jam's name and dates from its itch.io page so the admin can review them before creating the event. Saves nothing. Returns `{ "jam": { "url", "name", "starts_at", "ends_at" } }`, where `url` is the jam's own link (a link to a page inside the jam, such as its entries, works too) and the dates are when submissions open and close. Returns `422` when the link isn't an itch.io jam (`"Este não é o link de uma jam do itch.io."`) or the page can't be read (the jam doesn't exist, or itch.io is down or changed its page); the admin can then fill the form by hand.
 - `POST /events`, body `{ "event": { "name", "description", "theme", "starts_at", "ends_at", "itch_io_url" } }`: `name`, `starts_at` and `ends_at` are required and `ends_at` must be after `starts_at`. `itch_io_url` is optional, must be an itch.io jam link and is stored as the jam's own link; two events can't have the same one. `null` or an empty string removes it. Returns `201 { "event": Event }`.
-- `PATCH /events/:id`, same body, every key optional. Returns `200 { "event": Event }`.
-- `DELETE /events/:id`: `204`. Returns `422` while the event has teams (they aren't deleted along with it).
+- `PATCH /events/:slug`, same body, every key optional. Returns `200 { "event": Event }`.
+- `DELETE /events/:slug`: `204`. Returns `422` while the event has teams (they aren't deleted along with it).

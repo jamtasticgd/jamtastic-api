@@ -35,6 +35,22 @@ RSpec.describe Teams::Create do
       end
     end
 
+    context "when another team of the event takes the same slug while it's being saved" do
+      it "creates it with the next slug and its skills" do
+        team = Team.new
+        create(:team, event:, name: "Pixel")
+        allow(Team).to receive(:new) { |attributes| team.tap { team.assign_attributes(attributes) } }
+        allow(team).to receive(:generate_slug).and_wrap_original do |generate_slug|
+          team.slug ? generate_slug.call : team.slug = "pixel"
+        end
+
+        result = described_class.call(account:, event:, params: { name: "Pixel", description: "Jam",
+                                                                  approve_new_members: true, skills: ["code"] })
+
+        expect([result.team.reload.slug, result.team.skills, result.team.owner]).to eq(["pixel-2", ["code"], account])
+      end
+    end
+
     context "when there is no event" do
       it "fails with the team's errors" do
         result = described_class.call(account:, event: nil,

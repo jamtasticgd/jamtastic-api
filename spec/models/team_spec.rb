@@ -52,6 +52,24 @@ RSpec.describe Team do
     end
   end
 
+  describe "#slug" do
+    context "when another team of the event has the same name" do
+      before { create(:team, event:, name: "Pixel Pirates") }
+
+      it "gets a number" do
+        expect(create(:team, event:, name: "Pixel Pirates").slug).to eq("pixel-pirates-2")
+      end
+    end
+
+    context "when a team of another event has the same name" do
+      before { create(:team, :with_event, name: "Pixel Pirates") }
+
+      it "is the plain name" do
+        expect(create(:team, event:, name: "Pixel Pirates").slug).to eq("pixel-pirates")
+      end
+    end
+  end
+
   describe "#members_count" do
     context "when there are approved and pending members" do
       before do

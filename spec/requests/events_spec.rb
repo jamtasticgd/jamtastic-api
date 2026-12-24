@@ -34,22 +34,32 @@ RSpec.describe "Events" do
     end
   end
 
-  describe "GET /events/:id" do
+  describe "GET /events/:slug" do
     context "when it exists" do
       it "returns the event without logging in" do
         event = create(:event, name: "Jam")
 
-        get "/events/#{event.id}", headers: json_headers
+        get "/events/#{event.slug}", headers: json_headers
 
         expect(response.parsed_body["event"].keys)
-          .to contain_exactly("id", "name", "description", "theme", "starts_at", "ends_at", "itch_io_url",
-                              "teams_count")
+          .to contain_exactly("id", "slug", "name", "description", "theme", "starts_at", "ends_at",
+                              "itch_io_url", "teams_count")
+      end
+    end
+
+    context "when asked by id" do
+      it "returns the event" do
+        event = create(:event)
+
+        get "/events/#{event.id}", headers: json_headers
+
+        expect(response.parsed_body.dig("event", "slug")).to eq(event.slug)
       end
     end
 
     context "when it doesn't exist" do
       it "returns not found" do
-        get "/events/#{SecureRandom.uuid}", headers: json_headers
+        get "/events/nenhuma", headers: json_headers
 
         expect(response).to have_http_status(:not_found)
       end
@@ -128,12 +138,12 @@ RSpec.describe "Events" do
     end
   end
 
-  describe "PATCH /events/:id" do
+  describe "PATCH /events/:slug" do
     let_it_be(:event, refind: true) { create(:event) }
 
     context "when an admin changes it" do
       it "updates it" do
-        patch "/events/#{event.id}", params: { event: { theme: "Fogo" } }.to_json, headers: login_as(admin)
+        patch "/events/#{event.slug}", params: { event: { theme: "Fogo" } }.to_json, headers: login_as(admin)
 
         expect(response.parsed_body["event"]).to include("theme" => "Fogo")
       end
@@ -141,7 +151,7 @@ RSpec.describe "Events" do
 
     context "when the data is invalid" do
       it "returns the errors" do
-        patch "/events/#{event.id}", params: { event: { name: "" } }.to_json, headers: login_as(admin)
+        patch "/events/#{event.slug}", params: { event: { name: "" } }.to_json, headers: login_as(admin)
 
         expect(response.parsed_body["errors"].pluck("field")).to eq(["name"])
       end
@@ -149,7 +159,7 @@ RSpec.describe "Events" do
 
     context "when an account that isn't admin changes it" do
       it "returns forbidden" do
-        patch "/events/#{event.id}", params: { event: { theme: "Fogo" } }.to_json, headers: login_as(create(:account))
+        patch "/events/#{event.slug}", params: { event: { theme: "Fogo" } }.to_json, headers: login_as(create(:account))
 
         expect(response).to have_http_status(:forbidden)
       end
@@ -157,19 +167,19 @@ RSpec.describe "Events" do
 
     context "when not logged in" do
       it "returns unauthorized" do
-        patch "/events/#{event.id}", params: { event: { theme: "Fogo" } }.to_json, headers: json_headers
+        patch "/events/#{event.slug}", params: { event: { theme: "Fogo" } }.to_json, headers: json_headers
 
         expect(response).to have_http_status(:unauthorized)
       end
     end
   end
 
-  describe "DELETE /events/:id" do
+  describe "DELETE /events/:slug" do
     context "when an admin deletes an empty event" do
       it "deletes it" do
         event = create(:event)
 
-        delete "/events/#{event.id}", headers: login_as(admin)
+        delete "/events/#{event.slug}", headers: login_as(admin)
 
         expect(Event.exists?(event.id)).to be(false)
       end
@@ -181,7 +191,7 @@ RSpec.describe "Events" do
       before_all { create(:team, :with_owner, event:) }
 
       it "returns the error and keeps the event" do
-        delete "/events/#{event.id}", headers: login_as(admin)
+        delete "/events/#{event.slug}", headers: login_as(admin)
 
         expect([response.status, Event.exists?(event.id)]).to eq([422, true])
       end
@@ -189,7 +199,7 @@ RSpec.describe "Events" do
 
     context "when an account that isn't admin deletes it" do
       it "returns forbidden" do
-        delete "/events/#{create(:event).id}", headers: login_as(create(:account))
+        delete "/events/#{create(:event).slug}", headers: login_as(create(:account))
 
         expect(response).to have_http_status(:forbidden)
       end
@@ -197,7 +207,7 @@ RSpec.describe "Events" do
 
     context "when not logged in" do
       it "returns unauthorized" do
-        delete "/events/#{create(:event).id}", headers: json_headers
+        delete "/events/#{create(:event).slug}", headers: json_headers
 
         expect(response).to have_http_status(:unauthorized)
       end
