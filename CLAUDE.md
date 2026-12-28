@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Jamtastic API (module `Jamtastic`) is the JSON API behind jamtastic.org, a community for game jams: people sign up, list the skills they have, create teams that look for skills, and join them. The frontend is a separate React app (`jamtasticgd/jamtastic`). UI text and I18n are in Portuguese (pt-BR).
+Jamtastic API (module `Jamtastic`) is the JSON API behind jamtastic.org, a community for game jams: people sign up, list the skills they have, create teams that look for skills, and join them. The frontend is a separate React app (`jamtasticgd/jamtastic`). The API answers in Portuguese (pt-BR, the default), English or Spanish, chosen by the `X-Locale` header (`lib/jamtastic/request_locale.rb`); the frontend owns its own UI text.
 
 Stack: Rails 8.1 (API only), Ruby 4.0, PostgreSQL, Rodauth (JWT + refresh tokens), Pundit, Interactor actions, Blueprinter, ActiveHash dictionaries, Solid Queue/Cache/Cable (all in the primary database), RSpec.
 

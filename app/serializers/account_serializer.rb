@@ -6,6 +6,6 @@ class AccountSerializer < Blueprinter::Base
   fields :name
 
   view :private do
-    fields :email, :telegram, :skills, :admin
+    fields :email, :telegram, :language, :skills, :admin
   end
 end

@@ -1,0 +1,20 @@
+es:
+  actions:
+    events:
+      destroy:
+        has_teams: Esta jam tiene equipos y no se puede eliminar.
+    itch_io:
+      fetch_jam:
+        not_a_jam: Este no es el enlace de una jam de itch.io.
+        unreadable: No pudimos leer esta jam en itch.io. Revisa el enlace o completa los datos a mano.
+    teams:
+      create:
+        event_ended: Esta jam ya terminó y no acepta equipos nuevos.
+    team_members:
+      approve:
+        already_approved: Este miembro ya fue aprobado.
+        event_ended: Esta jam ya terminó y no acepta miembros nuevos.
+      join:
+        already_a_member: Ya formas parte de este equipo.
+        event_ended: Esta jam ya terminó y no acepta miembros nuevos.
+        team_closed: Este equipo está cerrado y no acepta miembros nuevos.

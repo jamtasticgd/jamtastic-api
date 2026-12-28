@@ -1,0 +1,65 @@
+es:
+  activerecord:
+    models:
+      account:
+        one: Cuenta
+        other: Cuentas
+      company:
+        one: Empresa
+        other: Empresas
+      event:
+        one: Evento
+        other: Eventos
+      group:
+        one: Grupo
+        other: Grupos
+      team:
+        one: Equipo
+        other: Equipos
+      team_member:
+        one: Miembro
+        other: Miembros
+    errors:
+      models:
+        event:
+          attributes:
+            ends_at:
+              after_starts_at: debe ser después del inicio
+            itch_io_url:
+              not_an_itch_io_jam: debe ser el enlace de una jam de itch.io
+    attributes:
+      account:
+        email: Correo electrónico
+        language: Idioma
+        name: Nombre
+        telegram: Telegram
+      company:
+        email: Correo electrónico
+        facebook: Facebook
+        logo: Logo
+        name: Nombre
+        twitter: Twitter
+        url: Sitio web
+      event:
+        description: Descripción
+        ends_at: Fin
+        itch_io_url: Enlace en itch.io
+        name: Nombre
+        starts_at: Inicio
+        theme: Tema
+      group:
+        member_count: Número de miembros
+        name: Nombre
+      known_skill:
+        skill: Habilidad
+      needed_skill:
+        skill: Habilidad
+      team:
+        approve_new_members: Aprobar miembros nuevos
+        closed: Cerrado
+        description: Descripción
+        event: Evento
+        name: Nombre
+      team_member:
+        approved: Aprobado
+        kind: Tipo

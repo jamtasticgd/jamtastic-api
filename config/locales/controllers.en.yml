@@ -1,0 +1,6 @@
+en:
+  controllers:
+    application_controller:
+      forbidden: You don't have permission to do this.
+      missing: wasn't sent
+      not_found: We couldn't find what you were looking for.

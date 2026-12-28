@@ -1,0 +1,3 @@
+es:
+  rack_attack:
+    throttled: Demasiados intentos. Espera un minuto e inténtalo de nuevo.

@@ -10,7 +10,7 @@ class RodauthMailer < ApplicationMailer
 
     @link = link
 
-    mail subject: @rodauth.email_subject_prefix + @rodauth.verify_account_email_subject
+    mail_in_account_language { @rodauth.verify_account_email_subject }
   end
 
   def reset_password(name, account_id, link)
@@ -20,10 +20,14 @@ class RodauthMailer < ApplicationMailer
 
     @link = link
 
-    mail subject: @rodauth.email_subject_prefix + @rodauth.reset_password_email_subject
+    mail_in_account_language { @rodauth.reset_password_email_subject }
   end
 
   private
+
+  def mail_in_account_language
+    I18n.with_locale(@account.language) { mail subject: @rodauth.email_subject_prefix + yield }
+  end
 
   def rodauth(name, account_id)
     instance = RodauthApp.rodauth(name).allocate

@@ -1,6 +1,12 @@
 # Jamtastic API
 
-JSON only. Send `Content-Type: application/json` and `Accept: application/json` on every request. Keys are `snake_case`. Text returned by the API (errors, skill names) is in Portuguese (pt-BR).
+JSON only. Send `Content-Type: application/json` and `Accept: application/json` on every request. Keys are `snake_case`.
+
+## Languages
+
+The API has texts in Portuguese (`pt-BR`, the default), English (`en`) and Spanish (`es`). Send `X-Locale: en` to get errors, messages and skill names in that language; without the header, or with another value, they come in Portuguese. `Accept-Language` is ignored, because browsers send it on their own. What people write (names, descriptions, themes) isn't translated.
+
+Each account also has a `language`, used for the emails sent to it. It doesn't change the API's answers: send the header for that.
 
 Authenticated endpoints read `Authorization: Bearer <access_token>`.
 
@@ -21,7 +27,7 @@ Access tokens are short-lived JWTs. Refresh tokens are single-use: every refresh
 
 | Request | Body | Success |
 | --- | --- | --- |
-| `POST /auth/create-account` | `email`, `password`, `name`, `telegram` (optional), `skills` (optional, array of skill codes) | `200 { "success": "..." }`. Queues a verification email linking to `<FRONTEND_URL>/verify-account?key=<key>`. The account can't log in until it's verified. |
+| `POST /auth/create-account` | `email`, `password`, `name`, `telegram` (optional), `skills` (optional, array of skill codes), `language` (optional, `pt-BR`, `en` or `es`; `pt-BR` when not sent) | `200 { "success": "..." }`. Queues a verification email linking to `<FRONTEND_URL>/verify-account?key=<key>`. The account can't log in until it's verified. |
 | `POST /auth/verify-account-resend` | `email` | `200 { "success": "..." }` |
 | `POST /auth/verify-account` | `key` | `200 { "success": "...", "access_token": "...", "refresh_token": "..." }`. Logs the account in. |
 | `POST /auth/login` | `email`, `password` | `200 { "success": "...", "access_token": "...", "refresh_token": "..." }` |
@@ -40,12 +46,12 @@ Passwords need at least 8 characters.
 ### `GET /me` (authenticated)
 
 ```json
-{ "account": { "id": "uuid", "name": "Ana", "email": "ana@example.com", "telegram": "ana", "skills": ["code", "art"], "admin": false } }
+{ "account": { "id": "uuid", "name": "Ana", "email": "ana@example.com", "telegram": "ana", "language": "pt-BR", "skills": ["code", "art"], "admin": false } }
 ```
 
 ### `PATCH /me` (authenticated)
 
-Body: `{ "account": { "name": "...", "telegram": "...", "skills": ["code"] } }`. Every key is optional. `skills` replaces the whole list. Returns the account like `GET /me`.
+Body: `{ "account": { "name": "...", "telegram": "...", "language": "en", "skills": ["code"] } }`. Every key is optional. `skills` replaces the whole list. Returns the account like `GET /me`.
 
 ### `GET /me/teams` (authenticated)
 

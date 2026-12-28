@@ -11,6 +11,7 @@ class Account < ApplicationRecord
 
   validates :name, presence: true, if: -> { new_record? || will_save_change_to_name? }
   validates :telegram, length: { maximum: 64 }
+  validates :language, inclusion: { in: Language.ids }
 
   def skills
     known_skills.map(&:skill)

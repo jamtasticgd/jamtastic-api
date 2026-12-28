@@ -1,0 +1,55 @@
+es:
+  rodauth:
+    already_an_account_with_this_login_message: Ya existe una cuenta con este correo.
+    attempt_to_create_unverified_account_error_flash: Ya existe una cuenta con este correo pendiente de confirmación. Abre el enlace que te enviamos.
+    attempt_to_login_to_unverified_account_error_flash: Confirma tu correo antes de iniciar sesión. Abre el enlace que te enviamos.
+    change_password_error_flash: No pudimos cambiar tu contraseña.
+    change_password_notice_flash: Tu contraseña fue cambiada.
+    concurrent_password_update_message: Hubo otro cambio de contraseña al mismo tiempo. Inténtalo de nuevo.
+    contains_null_byte_message: contiene un byte nulo
+    create_account_error_flash: No pudimos crear tu cuenta.
+    create_account_notice_flash: Tu cuenta fue creada.
+    email_subject_prefix: "[Jamtastic] "
+    expired_jwt_access_token_message: El token de acceso expiró.
+    invalid_current_password_message: contraseña actual incorrecta
+    invalid_jwt_format_error_message: El token de acceso en el encabezado Authorization no es válido.
+    invalid_language_message: no es un idioma disponible
+    invalid_password_message: correo o contraseña incorrectos
+    invalid_skills_message: contiene una habilidad que no existe
+    json_non_post_error_message: La API de autenticación solo acepta POST.
+    json_not_accepted_error_message: 'Envía el encabezado Accept: application/json.'
+    jwt_refresh_invalid_token_message: El token de renovación no es válido o expiró.
+    jwt_refresh_without_access_token_message: Envía el token de acceso junto con el token de renovación.
+    login_does_not_meet_requirements_message: no es un correo válido
+    login_error_flash: No pudimos iniciar tu sesión. Revisa el correo y la contraseña.
+    login_not_valid_email_message: no es una dirección de correo válida
+    login_notice_flash: Iniciaste sesión.
+    login_too_long_message: debe tener como máximo %{login_maximum_length} caracteres
+    login_too_many_bytes_message: debe tener como máximo %{login_maximum_bytes} bytes
+    login_too_short_message: debe tener al menos %{login_minimum_length} caracteres
+    logins_do_not_match_message: los correos no coinciden
+    logout_notice_flash: Cerraste sesión.
+    name_blank_message: no puede estar en blanco
+    no_matching_login_message: correo o contraseña incorrectos
+    no_matching_reset_password_key_error_flash: Este enlace para restablecer la contraseña ya no es válido. Pide uno nuevo.
+    no_matching_verify_account_key_error_flash: Este enlace de confirmación ya no es válido. Pide un nuevo correo de confirmación.
+    non_json_request_error_message: Envía la solicitud en JSON.
+    password_does_not_meet_requirements_message: Tu contraseña no cumple los requisitos de seguridad.
+    password_too_short_message: debe tener al menos %{password_minimum_length} caracteres
+    passwords_do_not_match_message: Las contraseñas no coinciden
+    require_login_error_flash: Inicia sesión para continuar.
+    reset_password_email_recently_sent_error_flash: Te enviamos un correo para restablecer tu contraseña hace poco. Revisa tu bandeja de entrada y el spam.
+    reset_password_email_sent_notice_flash: Te enviamos un correo con el enlace para restablecer tu contraseña.
+    reset_password_email_subject: Restablece tu contraseña
+    reset_password_error_flash: No pudimos restablecer tu contraseña.
+    reset_password_notice_flash: Tu contraseña fue restablecida.
+    reset_password_request_error_flash: No pudimos enviar el enlace para restablecer la contraseña.
+    same_as_existing_password_message: debe ser diferente de la contraseña actual
+    telegram_too_long_message: 'es demasiado largo (máximo: 64 caracteres)'
+    unverified_account_message: confirma tu correo antes de iniciar sesión
+    verify_account_email_recently_sent_error_flash: Te enviamos el correo de confirmación hace poco. Espera un momento antes de pedir otro.
+    verify_account_email_sent_notice_flash: Te enviamos un correo con el enlace para confirmar tu cuenta.
+    verify_account_email_subject: Confirma tu correo
+    verify_account_error_flash: No pudimos confirmar tu correo.
+    verify_account_notice_flash: Tu correo fue confirmado.
+    verify_account_resend_error_flash: No pudimos reenviar el correo de confirmación.

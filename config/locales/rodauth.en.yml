@@ -1,0 +1,55 @@
+en:
+  rodauth:
+    already_an_account_with_this_login_message: There's already an account with this email.
+    attempt_to_create_unverified_account_error_flash: There's already an account with this email waiting for confirmation. Open the link we sent you.
+    attempt_to_login_to_unverified_account_error_flash: Confirm your email before logging in. Open the link we sent you.
+    change_password_error_flash: We couldn't change your password.
+    change_password_notice_flash: Your password has been changed.
+    concurrent_password_update_message: Another password change happened at the same time. Try again.
+    contains_null_byte_message: contains a null byte
+    create_account_error_flash: We couldn't create your account.
+    create_account_notice_flash: Your account has been created.
+    email_subject_prefix: "[Jamtastic] "
+    expired_jwt_access_token_message: The access token has expired.
+    invalid_current_password_message: wrong current password
+    invalid_jwt_format_error_message: The access token in the Authorization header is invalid.
+    invalid_language_message: isn't an available language
+    invalid_password_message: wrong email or password
+    invalid_skills_message: contains a skill that doesn't exist
+    json_non_post_error_message: The authentication API only accepts POST.
+    json_not_accepted_error_message: 'Send the header Accept: application/json.'
+    jwt_refresh_invalid_token_message: The refresh token is invalid or has expired.
+    jwt_refresh_without_access_token_message: Send the access token along with the refresh token.
+    login_does_not_meet_requirements_message: isn't a valid email
+    login_error_flash: We couldn't log you in. Check your email and password.
+    login_not_valid_email_message: isn't a valid email address
+    login_notice_flash: You're logged in.
+    login_too_long_message: must have at most %{login_maximum_length} characters
+    login_too_many_bytes_message: must have at most %{login_maximum_bytes} bytes
+    login_too_short_message: must have at least %{login_minimum_length} characters
+    logins_do_not_match_message: the emails don't match
+    logout_notice_flash: You've logged out.
+    name_blank_message: can't be blank
+    no_matching_login_message: wrong email or password
+    no_matching_reset_password_key_error_flash: This password reset link is no longer valid. Ask for a new one.
+    no_matching_verify_account_key_error_flash: This confirmation link is no longer valid. Ask for a new confirmation email.
+    non_json_request_error_message: Send the request as JSON.
+    password_does_not_meet_requirements_message: Your password doesn't meet the security requirements.
+    password_too_short_message: must have at least %{password_minimum_length} characters
+    passwords_do_not_match_message: The passwords don't match
+    require_login_error_flash: Log in to continue.
+    reset_password_email_recently_sent_error_flash: We sent you a password reset email a moment ago. Check your inbox and spam folder.
+    reset_password_email_sent_notice_flash: We sent you an email with a link to reset your password.
+    reset_password_email_subject: Reset your password
+    reset_password_error_flash: We couldn't reset your password.
+    reset_password_notice_flash: Your password has been reset.
+    reset_password_request_error_flash: We couldn't send the password reset link.
+    same_as_existing_password_message: must be different from your current password
+    telegram_too_long_message: 'is too long (maximum: 64 characters)'
+    unverified_account_message: confirm your email before logging in
+    verify_account_email_recently_sent_error_flash: We sent the confirmation email a moment ago. Wait a little before asking for another.
+    verify_account_email_sent_notice_flash: We sent you an email with a link to confirm your account.
+    verify_account_email_subject: Confirm your email
+    verify_account_error_flash: We couldn't confirm your email.
+    verify_account_notice_flash: Your email has been confirmed.
+    verify_account_resend_error_flash: We couldn't resend the confirmation email.
