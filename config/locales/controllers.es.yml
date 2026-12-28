@@ -1,0 +1,6 @@
+es:
+  controllers:
+    application_controller:
+      forbidden: No tienes permiso para hacer esto.
+      missing: no fue enviado
+      not_found: No encontramos lo que buscabas.

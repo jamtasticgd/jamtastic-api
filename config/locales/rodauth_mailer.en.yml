@@ -1,0 +1,10 @@
+en:
+  rodauth_mailer:
+    reset_password:
+      body: 'We got a request to reset the password of your Jamtastic account. Open the link below to create a new password:'
+      greeting: Hi, %{name}!
+      ignore: If this wasn't you, ignore this email; your password stays the same.
+    verify_account:
+      body: 'Your Jamtastic account is almost ready. Open the link below to confirm your email:'
+      greeting: Hi, %{name}!
+      ignore: If you didn't create an account, ignore this email.

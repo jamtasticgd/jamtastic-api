@@ -25,6 +25,6 @@ class AccountsController < ApplicationController
   private
 
   def account_params
-    @account_params ||= params.expect(account: [:name, :telegram, { skills: [] }])
+    @account_params ||= params.expect(account: [:name, :telegram, :language, { skills: [] }])
   end
 end

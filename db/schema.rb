@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -44,6 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.string "telegram"
     t.integer "status", default: 1, null: false
     t.boolean "admin", default: false, null: false
+    t.string "language", default: "pt-BR", null: false
     t.index ["email"], name: "index_accounts_on_email", unique: true
   end
 

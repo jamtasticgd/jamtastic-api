@@ -30,6 +30,7 @@ pt-BR:
     attributes:
       account:
         email: E-mail
+        language: Idioma
         name: Nome
         telegram: Telegram
       company:
