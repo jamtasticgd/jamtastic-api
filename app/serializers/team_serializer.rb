@@ -27,4 +27,20 @@ class TeamSerializer < Blueprinter::Base
       team.team_members.reject(&:approved?).sort_by(&:created_at)
     end
   end
+
+  view :reference do
+    excludes :slug, :description, :approve_new_members, :closed, :skills, :members_count, :created_at, :owner
+  end
+
+  view :admin do
+    association :owner, blueprint: AccountSerializer, view: :contact
+  end
+
+  view :admin_detail do
+    include_view :admin
+
+    association :members, blueprint: MembershipSerializer, view: :with_contact do |team|
+      team.team_members.sort_by { |member| [member.admin? ? 0 : 1, member.approved? ? 0 : 1, member.created_at] }
+    end
+  end
 end

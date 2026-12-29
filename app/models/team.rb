@@ -13,6 +13,7 @@ class Team < ApplicationRecord
   validates :approve_new_members, :closed, inclusion: { in: [true, false] }
 
   scope :by_event, ->(event) { where(event:) }
+  scope :matching, ->(text) { where(arel_table[:name].matches("%#{sanitize_sql_like(text)}%")) }
   scope :by_owner, ->(account) { where(id: TeamMember.admin.by_account(account).select(:team_id)) }
   scope :by_member, ->(account) { where(id: TeamMember.by_account(account).select(:team_id)) }
 

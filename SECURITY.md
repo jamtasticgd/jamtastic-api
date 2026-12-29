@@ -5,8 +5,8 @@ What the Jamtastic API protects, what it trusts, and what is out of scope. Read 
 ## What we protect
 
 1. **Accounts**: emails, password hashes (bcrypt, in `accounts.password_hash`) and refresh tokens (`account_jwt_refresh_keys`). Accounts made before Rodauth kept their Devise bcrypt hash, which Rodauth checks as is.
-2. **Contact details**: an account's email and Telegram handle are returned only to the account itself (`GET /me`). Team pages show members' names only.
-3. **Who changes what**: only a team's owner edits or deletes it, approves members or removes others; a member only removes their own membership. Only admins (`accounts.admin`, set from the console) change groups and companies, and create, change or delete events.
+2. **Contact details**: an account's email and Telegram handle are returned only to the account itself (`GET /me`) and to admins (`/admin/*`). Team pages show members' names only.
+3. **Who changes what**: besides admins, only a team's owner deletes it or removes others, and only the owner edits it or approves members; a member only removes their own membership. Only admins (`accounts.admin`, set from the console) change groups and companies, and create, change or delete events, and only they use `/admin/*`: they see every account, team and membership, and delete accounts, teams, memberships and companies. No one can delete an admin account through the API, and deleting an account deletes the teams it owns.
 4. **Production secrets**: `SECRET_KEY_BASE` (signs the JWTs and HMACs the email tokens; rotating it logs everyone out and voids every emailed link), the database and SMTP credentials, and the Sentry key. They live in Fly secrets, never in the repo.
 
 ## How authentication works
