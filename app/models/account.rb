@@ -13,6 +13,11 @@ class Account < ApplicationRecord
   validates :telegram, length: { maximum: 64 }
   validates :language, inclusion: { in: Language.ids }
 
+  scope :matching, lambda { |text|
+    pattern = "%#{sanitize_sql_like(text)}%"
+    where(arel_table[:email].matches(pattern)).or(where(arel_table[:name].matches(pattern)))
+  }
+
   def skills
     known_skills.map(&:skill)
   end

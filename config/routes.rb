@@ -25,5 +25,14 @@ Rails.application.routes.draw do
   resources :groups, only: [:update], param: :name
   resources :companies, only: [:create]
 
+  namespace :admin do
+    resources :accounts, only: [:index, :show, :destroy]
+    resources :teams, only: [:index, :show, :destroy] do
+      resources :memberships, only: [:destroy], module: :teams
+    end
+    resources :companies, only: [:index, :destroy]
+    resources :groups, only: [:index]
+  end
+
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 end

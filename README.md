@@ -46,7 +46,7 @@ bundle exec bundler-audit
 
 The app runs on Fly.io (`fly.toml`, `Dockerfile`) on one shared-cpu-1x machine with 512 MB, set in `fly.toml`. Migrations run once per deploy as Fly's release command. The Solid Queue worker runs inside Puma (`SOLID_QUEUE_IN_PUMA`); authentication emails go through the queue once the request's transaction commits, and SMTP failures are retried for about an hour (`MailDeliveryJob`). The queue runs inside Puma, so a retry waits while Fly has the machine stopped and runs on the next request. It needs these secrets besides the database ones: `SECRET_KEY_BASE` (or `RAILS_MASTER_KEY`), `FRONTEND_URL`, `CORS_ORIGINS`, `APP_HOST`, `EMAIL_*`, and `SENTRY_DSN`. Production refuses to boot without `FRONTEND_URL` and `CORS_ORIGINS`. `CORS_ORIGINS` is comma-separated, and a `*` matches one host name segment; production uses `https://jamtastic.org,https://deploy-preview-*--jamtastic-teams.netlify.app` so Netlify deploy previews can call the API.
 
-Give an account admin access (groups, companies and events endpoints) with `fly ssh console -C "bin/rails accounts:make_admin[email]"`.
+Give an account admin access (the `/admin/*` endpoints, and changing groups, companies and events) with `fly ssh console -C "bin/rails accounts:make_admin[email]"`.
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
